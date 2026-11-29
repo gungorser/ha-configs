@@ -13,13 +13,16 @@ event:
   # (hold). A function's `button` overrides its key (two-key devices have no middle key; without
   # `door` every function gives one), its `target` the target.
   #
-  # - light: single off / on (default preset); double brightness dim <-> default; hold colour
-  #   night <-> default (presets: gungors Configure > Presetler).
-  # - climate: toggles (lights blink once: green on, blue off).
+  # - light: single off / on (the `on` preset); double dim <-> on; hold night <-> on (preset
+  #   values: gungors Configure > Varsayılanlar). Presets never break a program: they are
+  #   clamped to its limits. On, off, on, off, on (each within 3 s) lights the room at the
+  #   unclamped `on` and lifts the programs for a minute.
+  # - climate: toggles off / heat presets (lights blink once: green on, blue off; red when a
+  #   program keeps the heating on).
   # - program: starts / stops a timeless program (two blinks).
   # - cover: single open, double close (physical: also with the window open), a press while it
   #   moves stops it; hold closes the whole floor with a backup scene, or restores it.
-  # - A press a program rule limits is applied as the rule allows; the lights blink red twice.
+  # - A press a program changes (or an `off` it keeps on) blinks the lights red twice.
   # No door at the garden: the light names its key.
   - platform: gungors
     name: bahce

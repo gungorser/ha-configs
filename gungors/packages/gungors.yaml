@@ -1,7 +1,9 @@
 # gungors: the `gungors:` entry of the gungors packages.
 #
-# Since gungors 1.20.0 presets, Immich and Budget Thuis are set in the UI: Settings > Devices &
-# services > Gungor Customizations > Configure (Presetler; Servisler > Immich / Budget Thuis).
-# They were imported from this file once; do not add `presets:` or `immich:` here again
+# Since gungors 1.20.0 the defaults (2.0: the default chain, Varsayılanlar), Immich and Budget
+# Thuis are set in the UI: Settings > Devices & services > Gungor Customizations > Configure
+# (Varsayılanlar; Servisler > Immich / Budget Thuis). 2.0 turned the old Presetler into the
+# chain once. They were imported from this file once; do not add `presets:`, `defaults:` or
+# `immich:` here again
 # (ignored, Repairs warns). Passwords and API keys live in the entry, not in secrets.yaml.
 gungors: {}
