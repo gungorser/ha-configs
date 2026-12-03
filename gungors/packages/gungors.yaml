@@ -104,8 +104,8 @@ gungors:
       deepsleep_heat:
         mixin: bedroom
         fields:
-          deepsleep_hours: {name: "Başta ve sonda kaç saat", description: "Uykunun başından ve sonundan kaç saat daha sıcak tutulsun", default: 1, selector: {number: {min: 0.5, max: 4, step: 0.5}}}
-          deepsleep_preset: {name: "Başta ve sonda ısı", description: "Uykunun başında ve sonunda kullanılacak ısıtma ayarı", default: cozy, selector: {select: {options: [{value: warm, label: Sıcak}, {value: cozy, label: Rahat}, {value: rest, label: Dinlenme}]}}}
+          deepsleep_hours: {visibility: {deepsleep_heat: true}, name: "Başta ve sonda kaç saat", description: "Uykunun başından ve sonundan kaç saat daha sıcak tutulsun", default: 1, selector: {number: {min: 0.5, max: 4, step: 0.5}}}
+          deepsleep_preset: {visibility: {deepsleep_heat: true}, name: "Başta ve sonda ısı", description: "Uykunun başında ve sonunda kullanılacak ısıtma ayarı", default: cozy, selector: {select: {options: [{value: warm, label: Sıcak}, {value: cozy, label: Rahat}, {value: rest, label: Dinlenme}]}}}
         events:
           on_entry: {climate: "{{ fields.deepsleep_preset }}"}
           on_sync: {climate: "{{ fields.deepsleep_preset }}"}
@@ -115,6 +115,7 @@ gungors:
         mixin: [bedroom, livingroom]
         fields:
           preheat_rate:
+            visibility: {preheat: true}
             name: "Isıtma hızı (°C/saat)"
             description: Odanın ısınma hızı (°C/saat); ısıtma program başlamadan bu hesapla açılır
             default: 0.3
