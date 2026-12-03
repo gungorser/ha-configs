@@ -59,7 +59,7 @@ Why LXC: no guest kernel and balloon (~1.5 GB RAM back on a 16 GB host) and the 
 `/dev/dri/renderD128` shared with the container (`dev0`, gid of the container's `render` group) for
 Immich and Frigate; a VM could only take the whole iGPU (no GVT-g on the N100).
 
-- NAS LVs: mounted on the host by UUID under `/srv/docker-ct/<label>` (fstab, `nofail`, before
+- NAS LVs: mounted on the host by LV path (`/dev/pve/<label>`; a thin snapshot would share the UUID) under `/srv/docker-ct/<label>` (fstab, `nofail`, before
   `pve-guests`), passed in with `lxc.mount.entry ... bind,idmap=container`: files keep their real
   owners on disk (no +100000 shift), so VM 110 can take the LVs back as they are. A marker
   `.nas-label` on each LV is checked by `docker-host/setup.sh`. The host's `fstrim.timer` trims them.

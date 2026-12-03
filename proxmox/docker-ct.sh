@@ -2,7 +2,7 @@
 # Builds the docker host as an unprivileged LXC container (CT 120 "docker", Debian 13), the
 # successor of VM 110 (docker-vm.sh). See README.md here, "Docker host (LXC)".
 # The container holds no data of its own: services come from the repo (docker-host and the stack
-# areas), data from the four NAS LVs. Proxmox mounts each LV on the host (fstab, by UUID, under
+# areas), data from the four NAS LVs. Proxmox mounts each LV on the host (fstab, by LV path, under
 # /srv/docker-ct/<label>) and passes it into the container as an idmapped bind mount: files keep
 # their real owners on disk (no uid shift), so VM 110 can mount the same LVs again for a rollback.
 # The Intel iGPU render node is shared with the container (Immich, Frigate).
@@ -44,7 +44,7 @@ need_root
 # The VM must not run on, or even hold, a NAS LV while the host mounts it.
 vm_holds_nas() {
   qm status "$OLD_VMID" >/dev/null 2>&1 || return 1
-  qm config "$OLD_VMID" | grep -q '/dev/pve/nas-'
+  qm config "$OLD_VMID" | grep -qE '^[a-z]+[0-9]+: /dev/pve/nas-'   # a disk line, not the description
 }
 
 # mount entries for the container: idmapped bind mounts from <base>/<label>
@@ -107,6 +107,11 @@ create)
     set -e
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q >/dev/null && apt-get install -y -q sudo >/dev/null
+    echo LANG=C.UTF-8 > /etc/default/locale   # the template sets en_US.UTF-8 without the locale
+    # sshd as a service, as on the VM: the template socket-activates it, and then a reload of
+    # ssh.service (auth area, ldap-client) fails with "Cannot bind any address"
+    systemctl disable -q --now ssh.socket sshd-unix-local.socket 2>/dev/null || true
+    systemctl enable -q ssh.service
     getent group sercan >/dev/null || groupadd -g 10001 sercan
     id sercan >/dev/null 2>&1 || useradd -m -u 10001 -g 10001 -G sudo -s /bin/bash -c Sercan sercan
     echo "sercan ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-sercan && chmod 440 /etc/sudoers.d/90-sercan
@@ -127,8 +132,8 @@ attach-nas)
     [ -b "$dev" ] || die "$dev not found"
     [ "$(blkid -s TYPE -o value "$dev")" = ext4 ] && [ "$(blkid -s LABEL -o value "$dev")" = "$label" ] \
       || die "$dev is not ext4 labelled $label"
-    uuid=$(blkid -s UUID -o value "$dev")
-    line="UUID=$uuid $HOSTDIR/$label ext4 defaults,discard,nofail,x-systemd.before=pve-guests.service 0 2"
+    # by LV path, not UUID: a thin snapshot of the LV carries the same filesystem UUID
+    line="$dev $HOSTDIR/$label ext4 defaults,discard,nofail,x-systemd.before=pve-guests.service 0 2"
     install -d -m 755 "$HOSTDIR/$label"
     if ! grep -qxF "$line" /etc/fstab; then
       sed -i "\| $HOSTDIR/$label |d" /etc/fstab
