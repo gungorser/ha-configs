@@ -1,7 +1,10 @@
 #!/bin/bash
-# Converges the docker VM (Debian 13) to this area: packages, Docker Engine from Docker's apt repo,
-# managed files under files/, the /opt/stacks and /opt/secrets layout, and the four NAS disks
-# mounted at /srv/data and /srv/nas/{backup,dokuman,foto}. Idempotent. Runs as root on the VM
+# Converges the docker host (Debian 13; LXC container 120 since 2026-12, VM 110 before) to this
+# area: packages, Docker Engine from Docker's apt repo, managed files under files/, the /opt/stacks
+# and /opt/secrets layout, and the four NAS disks at /srv/data and /srv/nas/{backup,dokuman,foto}.
+# In the container the NAS disks are mounted by Proxmox (proxmox/docker-ct.sh, idmapped bind
+# mounts); setup.sh only checks they are there, and skips what a container cannot do (guest agent,
+# swap file, vm.* sysctls, fstrim). Idempotent. Runs as root on the VM
 # from an unpacked copy of the area (deploy.sh ships it); never from the repo checkout on the host.
 # Usage: setup.sh check | apply
 #   check: prints what apply would change; exit 0 when nothing.
@@ -27,6 +30,12 @@ ADDON_URL=https://raw.githubusercontent.com/ahujasid/blender-mcp/$ADDON_COMMIT/a
 ADDON_DIR=/var/lib/blender/.config/blender/${BLENDER_VERSION%.*}/scripts/addons
 DOCKER_PACKAGES=(docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin)
 DRIFT=0
+CT=0; [ "$(systemd-detect-virt --container 2>/dev/null)" = lxc ] && CT=1
+SKIP_FILES=()
+if [ $CT = 1 ]; then
+  PACKAGES=("${PACKAGES[@]/qemu-guest-agent}")
+  SKIP_FILES=(/etc/sysctl.d/90-swappiness.conf)   # vm.* is not namespaced: the host's setting applies
+fi
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root"; exit 1; }
 case "$MODE" in check|apply) ;; *) echo "usage: $0 check|apply"; exit 1 ;; esac
@@ -45,7 +54,7 @@ missing_packages() {
 }
 
 # --- packages ------------------------------------------------------------------------------
-mapfile -t MISSING < <(missing_packages "${PACKAGES[@]}")
+mapfile -t MISSING < <(missing_packages ${PACKAGES[@]})   # unquoted: drops the emptied entry
 if [ ${#MISSING[@]} -gt 0 ] && change "install ${MISSING[*]}"; then
   apt-get update -q
   DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${MISSING[@]}"
@@ -65,6 +74,7 @@ fi
 CHANGED_FILES=()
 while IFS= read -r -d '' src; do
   dst=/${src#"$HERE/files/"}
+  [[ " ${SKIP_FILES[*]} " == *" $dst "* ]] && continue
   mode=644; [ -x "$src" ] && mode=755   # executables (usr/local/sbin) keep their x bit
   if { ! cmp -s "$src" "$dst" || [ "$(stat -c %a "$dst")" != "$mode" ]; } && change "write $dst"; then
     install -D -m "$mode" "$src" "$dst"
@@ -77,14 +87,15 @@ for f in "${CHANGED_FILES[@]}"; do
 done
 
 # --- swap: 4 GB /swapfile, a safety net for memory peaks (swappiness 10, files/etc/sysctl.d) -----
+# In the container swap is the CT's own setting (pct swap); swapon is not allowed there.
 SWAPFILE=/swapfile
-if [ ! -f "$SWAPFILE" ] && change "create $SWAPFILE (4 GB)"; then
+if [ $CT = 0 ] && [ ! -f "$SWAPFILE" ] && change "create $SWAPFILE (4 GB)"; then
   fallocate -l 4G "$SWAPFILE" && chmod 600 "$SWAPFILE" && mkswap "$SWAPFILE" >/dev/null
 fi
-if ! grep -q "^$SWAPFILE " /etc/fstab && change "add $SWAPFILE to /etc/fstab"; then
+if [ $CT = 0 ] && ! grep -q "^$SWAPFILE " /etc/fstab && change "add $SWAPFILE to /etc/fstab"; then
   echo "$SWAPFILE none swap sw 0 0" >> /etc/fstab
 fi
-if [ -f "$SWAPFILE" ] && ! swapon --noheadings --show=NAME | grep -qx "$SWAPFILE" && change "swapon $SWAPFILE"; then
+if [ $CT = 0 ] && [ -f "$SWAPFILE" ] && ! swapon --noheadings --show=NAME | grep -qx "$SWAPFILE" && change "swapon $SWAPFILE"; then
   swapon "$SWAPFILE"
 fi
 
@@ -113,6 +124,13 @@ dir /srv/nas 755
 NAS_DISKS="1:nas-data:/srv/data 2:nas-backup:/srv/nas/backup 3:nas-dokuman:/srv/nas/dokuman 4:nas-foto:/srv/nas/foto"
 for d in $NAS_DISKS; do
   IFS=: read -r n label mnt <<< "$d"
+  if [ $CT = 1 ]; then
+    # Proxmox mounts the LV (on the host, by UUID) into the container: it must be there and be the
+    # LV it claims to be (marker file .nas-label, written by proxmox/docker-ct.sh).
+    mountpoint -q "$mnt" || { echo "$label: $mnt is not mounted (proxmox/docker-ct.sh)"; exit 1; }
+    [ "$(cat "$mnt/.nas-label" 2>/dev/null)" = "$label" ] || { echo "$label: $mnt/.nas-label is not $label"; exit 1; }
+    continue
+  fi
   byid=/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi$n
   [ -b "$byid" ] || { echo "$label: $byid not attached (proxmox/docker-vm.sh scsi$n)"; exit 1; }
   dev=$(readlink -f "$byid")
@@ -169,7 +187,10 @@ if ! echo "$ADDON_SHA256  $ADDON_DIR/blender_mcp.py" | sha256sum -c --status 2>/
 fi
 
 # --- services --------------------------------------------------------------------------------
-for unit in qemu-guest-agent.service fstrim.timer docker.service unattended-upgrades.service blender-mcp-firewall.service; do
+UNITS=(qemu-guest-agent.service fstrim.timer docker.service unattended-upgrades.service blender-mcp-firewall.service)
+# In the container the host trims the disks (fstrim needs CAP_SYS_ADMIN of the host).
+[ $CT = 1 ] && UNITS=(docker.service unattended-upgrades.service blender-mcp-firewall.service)
+for unit in "${UNITS[@]}"; do
   systemctl cat "$unit" >/dev/null 2>&1 || continue
   if { ! systemctl is-enabled -q "$unit" || ! systemctl is-active -q "$unit"; } \
      && change "enable and start $unit"; then
