@@ -20,7 +20,10 @@ case "${1:-status}" in
     ;;
   post)
     for _ in $(seq 60); do api version >/dev/null 2>&1 && break; sleep 3; done
-    echo "frigate: $(api version) running, detectors: $(api stats | python3 -c 'import sys,json; d=json.load(sys.stdin)["detectors"]; print(", ".join(f"{k} {v.get(\"inference_speed\")} ms" for k,v in d.items()))')"
+    speeds=$(api stats | python3 -c 'import sys, json
+d = json.load(sys.stdin)["detectors"]
+print(", ".join("%s %s ms" % (k, v.get("inference_speed")) for k, v in d.items()))')
+    echo "frigate: $(api version) running, detectors: $speeds"
     ;;
   status)
     api version >/dev/null 2>&1 && echo "frigate: $(api version) up" || echo "frigate: API not answering"
