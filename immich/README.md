@@ -7,6 +7,7 @@ and outside the house with the same address.
 | File | What |
 |---|---|
 | `compose.yaml` | `immich-server`, `immich-machine-learning`, `immich-database` (Postgres 14 + VectorChord), `immich-redis` (Valkey); Immich's release compose file for v3.3.5, pinned by tag and digest |
+| iGPU | `/dev/dri/renderD128` in immich-server (QSV transcoding, `immich.json` `ffmpeg.accel`) and machine learning (`-openvino` image); shared into CT 120 by `proxmox/docker-ct.sh` |
 | `immich.json` | Server settings (`IMMICH_CONFIG_FILE`): external domain, OAuth, storage template, job concurrency. Settings in the web UI are locked; change them here |
 | `hook.sh` | Secrets, the settings file with the OIDC secret, folders, break-glass admin |
 

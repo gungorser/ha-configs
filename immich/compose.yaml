@@ -8,6 +8,8 @@
 # restarts without loss), all in bulk.slice (docker-host: soft memory ceiling, bulk uploads slow
 # down instead of being killed). Photos on the nas-foto disk, database
 # and caches on nas-data.
+# Intel iGPU (N100, render node shared into CT 120 by proxmox/docker-ct.sh): video transcoding with
+# QSV (immich.json ffmpeg.accel) in immich-server, machine learning on the -openvino image.
 name: immich
 
 x-low-priority: &low-priority
@@ -34,6 +36,8 @@ services:
       IMMICH_CONFIG_FILE: /config/immich.json
       # NPM on the proxy network is the only proxy in front: real client IPs in logs.
       IMMICH_TRUSTED_PROXIES: 172.16.0.0/12
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # QSV transcoding
     extra_hosts:
       # OIDC calls to Authelia go straight to NPM on this VM, not through the router.
       - auth.gungors.duckdns.org:192.168.0.222
@@ -47,7 +51,7 @@ services:
 
   immich-machine-learning:
     <<: *low-priority
-    image: ghcr.io/immich-app/immich-machine-learning:v3.3.5@sha256:5b28c9352c8374b8a1ed96fbdd8d6755fea6e43510ec43fdf6538aa02ea40f56
+    image: ghcr.io/immich-app/immich-machine-learning:v3.3.5-openvino@sha256:1dbac7f811b51b80c55ee0cf678e0089d3532c798f14a65747d5d7b473a4f9d6
     oom_score_adj: 1000   # first OOM victim: models reload on the next request, nothing is lost
     mem_limit: 3g   # search, face and OCR models together hit 2g during the first bulk upload (OOM)
     cpus: 1.0       # hard cap, as immich-server
@@ -56,6 +60,8 @@ services:
       MACHINE_LEARNING_WORKERS: "1"
       MACHINE_LEARNING_REQUEST_THREADS: "1"
       MACHINE_LEARNING_MODEL_TTL: "300"   # unload models after 5 idle minutes (frees RAM)
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # OpenVINO on the iGPU
     volumes:
       - /srv/data/immich/model-cache:/cache
     # On `proxy` too: NPM host immich-ml (LAN only) lets the gungors video face scan in HA use it.

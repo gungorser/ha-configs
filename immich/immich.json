@@ -32,6 +32,8 @@
     "metadataExtraction": { "concurrency": 1 }
   },
   "ffmpeg": {
+    "accel": "qsv",
+    "accelDecode": true,
     "preset": "faster",
     "threads": 1
   }
