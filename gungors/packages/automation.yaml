@@ -52,6 +52,26 @@ automation:
         time_to_check_cert: "11:59:00"
         send_notification: false
 
+  # --- doorbell_pause ----------------------------------------------------------------------------
+  # A restart during the pause of script.doorbell_pause cuts its delay: turn the camera back on.
+  - id: "doorbell_pause_restart"
+    alias: doorbell_pause_restart
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.doorbell_paused
+        state: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.doorbell_camera_enabled
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.doorbell_paused
+
   # --- heating -----------------------------------------------------------------------------------
   # Mirrors binary_sensor.kombi_talebi onto the (hidden) boiler relay. Also resyncs
   # at startup and whenever the relay reports on/off (manual change, or back from

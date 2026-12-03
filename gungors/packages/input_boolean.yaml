@@ -1,0 +1,8 @@
+# input_boolean: every `input_boolean:` entry of the gungors packages, one section per topic.
+
+input_boolean:
+  # --- doorbell_pause ----------------------------------------------------------------------------
+  # On while script.doorbell_pause holds the doorbell camera off (restored over a restart).
+  doorbell_paused:
+    name: Kapı zili kamerası duraklatıldı
+    icon: mdi:doorbell-video

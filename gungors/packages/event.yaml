@@ -50,7 +50,8 @@ event:
     features:
       - buttons:
           - light                                          # 2: koridor0
-          - light: {button: 1, target: {area_id: araba}}   # 1: araba
+          - light: {button: 1, target: {area_id: araba}, hold: null}   # 1: araba (hold below)
+          - custom: {button: 1, action: script.turn_on, target: {entity_id: script.doorbell_pause}}  # 1 hold: doorbell camera off for a minute
       - link: event.koridor0_pushbutton_action
 
   - platform: gungors
