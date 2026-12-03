@@ -34,7 +34,10 @@ set -u
 [ -d $S/current/docker-host/files ] || { echo "not deployed by deploy.sh yet"; exit 0; }
 rc=0
 cd $S/current/docker-host/files
+CT=0; [ "\$(systemd-detect-virt --container 2>/dev/null)" = lxc ] && CT=1
 while IFS= read -r -d '' f; do
+  # not installed in a container (setup.sh SKIP_FILES)
+  [ \$CT = 1 ] && [ "/\${f#./}" = /etc/sysctl.d/90-swappiness.conf ] && continue
   cmp -s "\$f" "/\${f#./}" || { echo "live edit: /\${f#./}"; diff -u "\$f" "/\${f#./}" || true; rc=1; }
 done < <(find . -type f -print0)
 exit \$rc
