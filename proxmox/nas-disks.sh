@@ -10,8 +10,9 @@ set -euo pipefail
 
 VG=pve
 POOL=data
-# name:size  (scsi1..scsi4 in docker-vm.sh, mount points in docker-host/setup.sh)
-DISKS="nas-data:30G nas-backup:100G nas-dokuman:50G nas-foto:150G"
+# name:size  (scsi1..scsi4 in docker-vm.sh, mount points in docker-host/setup.sh; nas-frigate only in
+# the container, proxmox/docker-ct.sh)
+DISKS="nas-data:30G nas-backup:100G nas-dokuman:50G nas-foto:150G nas-frigate:150G"
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root"; exit 1; }
 lvs "$VG/$POOL" >/dev/null || { echo "thin pool $VG/$POOL not found"; exit 1; }

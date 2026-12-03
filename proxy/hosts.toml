@@ -93,3 +93,11 @@ forward = "http://paperless-gpt:8080"
 access = "lan"
 auth = "authelia"
 live = true              # paperless area (web UI for prompts and settings; LAN only)
+
+[[host]]
+domain = "frigate.gungors.duckdns.org"
+forward = "http://frigate:5000"
+websockets = true        # live view and the UI's event stream
+access = "lan"
+auth = "authelia"        # Frigate's internal port has no login of its own
+live = true              # frigate area

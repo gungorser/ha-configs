@@ -34,7 +34,7 @@ TEMPLATE=debian-13-standard_13.6-1_amd64.tar.zst
 OLD_VMID=110
 RENDER=/dev/dri/renderD128
 # label:mount point in the container (same as docker-host/setup.sh)
-NAS_DISKS=(nas-data:/srv/data nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-foto:/srv/nas/foto)
+NAS_DISKS=(nas-data:/srv/data nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-foto:/srv/nas/foto nas-frigate:/srv/frigate)
 HOSTDIR=/srv/docker-ct
 STAGEDIR=/srv/docker-ct-stage
 CONF=/etc/pve/lxc/$CTID.conf
@@ -57,7 +57,13 @@ mount_entries() {
 }
 
 set_mounts() {   # set_mounts <base dir>: replaces the container's NAS mount entries
-  local base=$1 tmp
+  local base=$1 tmp d
+  if [ "$base" = "$STAGEDIR" ]; then   # stand-ins for every disk, also ones added later
+    for d in "${NAS_DISKS[@]}"; do
+      install -d -m 755 "$STAGEDIR/${d%%:*}"
+      echo "${d%%:*}" > "$STAGEDIR/${d%%:*}/.nas-label"
+    done
+  fi
   tmp=$(mktemp)
   grep -v -e "^lxc.mount.entry: $HOSTDIR/" -e "^lxc.mount.entry: $STAGEDIR/" "$CONF" > "$tmp"
   { cat "$tmp"; mount_entries "$base"; } > "$CONF"

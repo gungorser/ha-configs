@@ -37,6 +37,9 @@ access_control:
     - domain: home.gungors.duckdns.org
       subject: ["group:cekirdek_aile"]
       policy: one_factor
+    - domain: frigate.gungors.duckdns.org   # cameras: the household only
+      subject: ["group:cekirdek_aile"]
+      policy: one_factor
 
 session:
   cookies:
