@@ -1,6 +1,35 @@
 # script: every `script:` entry of the gungors packages, one section per topic.
 
 script:
+  # --- doorbell_pause ----------------------------------------------------------------------------
+  # Turns the doorbell camera (Eufy, switch.doorbell_camera_enabled) off for a minute, from the hold
+  # of the koridor0 araba key (event.yaml). input_boolean.doorbell_paused (input_boolean.yaml) marks
+  # the pause, so a restart in between turns the camera back on (automation.yaml, doorbell_pause).
+  # A camera already off by hand stays off; a press during the pause restarts the minute.
+  doorbell_pause:
+    alias: Kapı zili kamerasını 1 dk kapat
+    description: Turns the doorbell camera off for a minute, then on again.
+    icon: mdi:doorbell-video
+    mode: restart
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ is_state('switch.doorbell_camera_enabled', 'on')
+             or is_state('input_boolean.doorbell_paused', 'on') }}
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.doorbell_paused
+      - action: switch.turn_off
+        target:
+          entity_id: switch.doorbell_camera_enabled
+      - delay: "00:01:00"
+      - action: switch.turn_on
+        target:
+          entity_id: switch.doorbell_camera_enabled
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.doorbell_paused
+
   # --- phones ------------------------------------------------------------------------------------
   # Ring a lost phone, like Find My: the companion app speaks on the alarm stream at full volume
   # (media_stream alarm_stream_max), which also sounds on silent and do not disturb (Android).
