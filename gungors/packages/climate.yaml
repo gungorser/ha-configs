@@ -63,8 +63,8 @@ climate:
       - program:
           preheat: {rate: 1.5}  # °C/h: reach a program's set temperature by its start
       - pid:
-          kp: 30
-          ki: 0.01  # the sensor reports hourly: 0.06 swung the integral 0-65 per sample
+          kp: 60  # was 30: the valve reached 100 % only after ~46 min of a warm-up (2026-12-03)
+          ki: 0.02  # the sensor reports hourly: 0.06 swung the integral 0-65 per sample
           kd: 80
           keep_alive: {minutes: 15}
           force_off: false
