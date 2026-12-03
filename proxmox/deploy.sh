@@ -27,7 +27,8 @@ wireguard/pve-vpn:/usr/local/sbin/pve-vpn
 wireguard/vpn-qr:/usr/local/sbin/vpn-qr
 pve-realm:/usr/local/sbin/pve-realm
 glances/glances-api.service:/etc/systemd/system/glances-api.service
-glances/drivetemp.conf:/etc/modules-load.d/drivetemp.conf"
+glances/drivetemp.conf:/etc/modules-load.d/drivetemp.conf
+99-swappiness.conf:/etc/sysctl.d/99-swappiness.conf"
 # Host packages the VPN needs (the host stays minimal otherwise).
 VPN_PACKAGES="wireguard-tools qrencode dnsmasq-base"
 # Glances REST API for Home Assistant (no recommends: the full set pulls in ~150 packages).

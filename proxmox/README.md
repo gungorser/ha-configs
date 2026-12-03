@@ -14,6 +14,7 @@ this repo, NAS and service data live on four thin LVs that belong to no VM.
 | `host/claude-work-settings.json` | `/home/claude/work/.claude/settings.json`: enables that server without a prompt |
 | `host/wireguard/` | WireGuard VPN (section below) |
 | `host/pve-realm` | `/usr/local/sbin/pve-realm`, run by `deploy.sh`: login realm `authelia` (OpenID, LLDAP users through Authelia, default realm), group `admin-authelia` = Administrator on `/` |
+| `host/99-swappiness.conf` | `/etc/sysctl.d/`: `vm.swappiness = 10`, swap only under real memory pressure |
 | `host/interfaces` | `/etc/network/interfaces`, **reference only**, never deployed |
 | `nas-disks.sh` | Creates the NAS thin LVs (table below) if missing; never formats or resizes an existing one |
 | `docker-ct.sh` | CT 120 `docker` (since 2026-12): unprivileged LXC, Debian 13, NAS LVs as idmapped bind mounts, iGPU shared (section below) |
