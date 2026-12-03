@@ -16,7 +16,8 @@ this repo, NAS and service data live on four thin LVs that belong to no VM.
 | `host/pve-realm` | `/usr/local/sbin/pve-realm`, run by `deploy.sh`: login realm `authelia` (OpenID, LLDAP users through Authelia, default realm), group `admin-authelia` = Administrator on `/` |
 | `host/interfaces` | `/etc/network/interfaces`, **reference only**, never deployed |
 | `nas-disks.sh` | Creates the NAS thin LVs (table below) if missing; never formats or resizes an existing one |
-| `docker-vm.sh` | VM 110 `docker`: Debian 13 cloud image, cloud-init, NAS disks attached as scsi1-4 |
+| `docker-ct.sh` | CT 120 `docker` (since 2026-12): unprivileged LXC, Debian 13, NAS LVs as idmapped bind mounts, iGPU shared (section below) |
+| `docker-vm.sh` | VM 110 `docker` (until 2026-12, kept stopped for rollback): Debian 13 cloud image, cloud-init, NAS disks attached as scsi1-4 |
 | `haos-vm.sh` | VM 100 `haos`: official HAOS qcow2, UEFI, Zigbee dongle by vid:pid |
 | `cloud-init/docker-vm-vendor.yaml` | Vendor data for VM 110 (installs the guest agent) |
 | `lib.sh` | Shared helpers (asks before destroying an existing VM) |
@@ -49,6 +50,31 @@ both on: same address). Lessons from the cutover, for a rebuild:
   `qm guest exec 100 -- ha network update enp6s18 --ipv4-method static --ipv4-address 192.168.0.221/24 --ipv4-gateway 192.168.0.1 --ipv4-nameserver 192.168.0.1`.
 - After the restore, restart Mosquitto before Zigbee2MQTT (Z2M got "Not authorized" first) and
   reload the MQTT config entry.
+
+### Docker host (LXC)
+
+The docker host is CT 120 `docker` (unprivileged, `nesting=1,keyctl=1`, 4 cores, 7 GB + 2 GB swap,
+40 GB root, same IP 192.168.0.222 and MAC `02:00:C0:A8:00:DE` as VM 110), built by `docker-ct.sh`.
+Why LXC: no guest kernel and balloon (~1.5 GB RAM back on a 16 GB host) and the iGPU render node
+`/dev/dri/renderD128` shared with the container (`dev0`, gid of the container's `render` group) for
+Immich and Frigate; a VM could only take the whole iGPU (no GVT-g on the N100).
+
+- NAS LVs: mounted on the host by UUID under `/srv/docker-ct/<label>` (fstab, `nofail`, before
+  `pve-guests`), passed in with `lxc.mount.entry ... bind,idmap=container`: files keep their real
+  owners on disk (no +100000 shift), so VM 110 can take the LVs back as they are. A marker
+  `.nas-label` on each LV is checked by `docker-host/setup.sh`. The host's `fstrim.timer` trims them.
+- `docker-ct.sh create` builds the CT stopped with empty stand-ins (`/srv/docker-ct-stage`) instead
+  of the LVs, so it can be built and images pulled while VM 110 runs; `attach-nas` (refuses while VM
+  110 holds a `nas-*` disk) switches to the LVs and sets onboot; `detach-nas` undoes it.
+- `sercan` is a local account in the CT with the LDAP uid 10001 and NOPASSWD sudo (deploys work
+  before LLDAP, which runs in this CT, is up); SSSD adds the LDAP groups.
+- Limits of an unprivileged CT: negative `oom_score_adj` / `OOMScoreAdjust` are clamped to 0
+  without an error (the -300/-500 in the compose files and `render-floor` act as 0 here); no
+  `swapon` (swap is the CT's `swap`), no `vm.*` sysctls, no CIFS/NFS mounts inside.
+- Docker in LXC is not supported by Proxmox and has broken on runc/containerd updates before
+  (`ip_unprivileged_port_start`, Nov 2025): upgrade Docker by hand, on a test CT first.
+- Rollback to the VM: `pct shutdown 120`, `docker-ct.sh detach-nas`, re-add scsi1-4 to VM 110
+  (`/dev/pve/nas-*,discard=on,ssd=1,iothread=1,backup=0`), `qm set 110 --onboot 1`, `qm start 110`.
 
 ### WireGuard VPN (on this host)
 

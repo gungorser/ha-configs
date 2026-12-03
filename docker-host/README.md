@@ -1,7 +1,7 @@
 # docker-host
 
-The base of the docker VM (VM 110 `docker`, 192.168.0.222, Debian 13, built by
-`proxmox/docker-vm.sh`): packages, Docker Engine, the folder layout and the NAS disks. The
+The base of the docker host (192.168.0.222, Debian 13; CT 120 `docker` built by
+`proxmox/docker-ct.sh` since 2026-12, VM 110 by `proxmox/docker-vm.sh` before): packages, Docker Engine, the folder layout and the NAS disks. The
 service stacks (`proxy`, `dns`, `auth`, ...) are their own areas on top of this one.
 
 | What | Where on the VM |
@@ -34,6 +34,9 @@ approval). After a VM rebuild the disks keep their filesystems and are only moun
 (see the header of `stack.sh`). Each stack area's `deploy.sh` calls it.
 
 ## Memory
+
+In the container (CT 120): 7 GB + 2 GB swap from the CT config instead of ballooning and
+`/swapfile`; negative OOM scores below are clamped to 0 there (see proxmox README).
 
 The VM gets 6-12 GB from Proxmox ballooning (in practice ~6-7 GB; host 15.4 GB shared with HAOS
 3-5 GB). Day to day the containers use ~2.5 GB; bursts are Immich/Paperless bulk uploads (a few times
