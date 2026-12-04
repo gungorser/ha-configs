@@ -61,7 +61,7 @@ gungors:
         mixin: global
         events:
           # the sync button: bring the program's devices to its defaults, over what the user did
-          on_sync: {light: 'off', climate: 'off', cover: closed}
+          on_sync: {light: 'off', climate: 'off', cover: closed, camera: 'on'}
       bedroom:
         ui: program
         base: "{{ ['global'] + (['nightlight'] if fields.nightlight else []) + (['coverlight'] if fields.coverlight else []) + (['deepsleep_heat'] if fields.deepsleep_heat else []) + (['preheat'] if fields.preheat else []) }}"

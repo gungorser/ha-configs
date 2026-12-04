@@ -27,7 +27,7 @@ button_card_templates:
       humidity: null
       mode: |
         [[[
-          if (!entity || ['off', 'unavailable', 'unknown'].includes(entity.state)) return 'off';
+          if (!entity || ['off', 'unavailable', 'unknown'].includes(entity.state) || entity.attributes.is_off === true) return 'off';
           return entity.attributes.hvac_action === 'heating' ? 'heat' : 'idle';
         ]]]
     show_name: false
@@ -41,7 +41,7 @@ button_card_templates:
       target:
         entity_id: "[[[ return entity.entity_id; ]]]"
       data:
-        hvac_mode: "[[[ return entity.state === 'off' ? 'heat' : 'off'; ]]]"
+        hvac_mode: "[[[ return entity.state === 'off' || entity.attributes.is_off === true ? 'heat' : 'off'; ]]]"
     custom_fields:
       temp: |
         [[[
