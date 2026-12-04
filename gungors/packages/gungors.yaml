@@ -21,14 +21,31 @@ gungors:
           cozy_temperature: {name: "Rahat sıcaklığı", description: "Rahat ısıtma ayarının sıcaklığı (°C)", default: 21, selector: {number: {min: 5, max: 30, step: 0.5}}}
           rest_temperature: {name: "Dinlenme sıcaklığı", description: "Dinlenme ısıtma ayarının sıcaklığı (°C)", default: 18, selector: {number: {min: 5, max: 30, step: 0.5}}}
         defaults:
-          light: {dim: {brightness_pct: 50}, full: {brightness_pct: 100}, warm: {color_temp_kelvin: 2200}, white: {rgb_color: white}}
-          climate: {warm: {temperature: "{{ fields.warm_temperature }}"}, cozy: {temperature: "{{ fields.cozy_temperature }}"}, rest: {temperature: "{{ fields.rest_temperature }}"}}
-          cover: {open: {current_position: 100}, closed: {current_position: 0}}
+          light:
+            dim: {brightness_pct: 50}
+            full: {brightness_pct: 100}
+            warm: {color_temp_kelvin: 2200}
+            white: {rgb_color: white}
+          climate:
+            warm: {temperature: "{{ fields.warm_temperature }}"}
+            cozy: {temperature: "{{ fields.cozy_temperature }}"}
+            rest: {temperature: "{{ fields.rest_temperature }}"}
+          cover:
+            open: {current_position: 100}
+            closed: {current_position: 0}
         events:
-          on_entry: {climate: 'off', cover: closed}
-          on_single: {light: "{{ ['full+' ~ fields.light, 'off'] }}", climate: "{{ [fields.heat, 'off'] }}", cover: open}
-          on_double: {light: [dim, 'on'], cover: closed}
-          on_hold: {light: [warm, white]}
+          on_entry:
+            climate: 'off'
+            cover: closed
+          on_single:
+            light: "{{ ['full+' ~ fields.light, 'off'] }}"
+            climate: "{{ [fields.heat, 'off'] }}"
+            cover: open
+          on_double:
+            light: [dim, 'on']
+            cover: closed
+          on_hold:
+            light: [warm, white]
       home_times:
         # Only input fields (no events): the house's times, usable as start/end of a program
         # (`wakeup_time + 1h`). Set in Configure under the global class.
@@ -43,12 +60,17 @@ gungors:
         fields:
           season: {name: "Mevsim", description: "Perde yalıtımı hangi mevsim mantığıyla çalışsın", default: winter, selector: {select: {options: [{value: winter, label: Kış}, {value: summer, label: Yaz}]}}}
         defaults:
-          cover: {keepoptimal: {current_position: "{{ 100 if is_state('sun.sun', 'above_horizon') == (fields.season == 'winter') else 0 }}"}}
+          cover:
+            keepoptimal: {current_position: "{{ 100 if is_state('sun.sun', 'above_horizon') == (fields.season == 'winter') else 0 }}"}
         events:
-          on_entry: {cover: keepoptimal}
-          on_sync: {cover: keepoptimal}
-          on_morning: {cover: keepoptimal}
-          on_evening: {cover: keepoptimal}
+          on_entry:
+            cover: keepoptimal
+          on_sync:
+            cover: keepoptimal
+          on_morning:
+            cover: keepoptimal
+          on_evening:
+            cover: keepoptimal
       frost_protection:
         mixin: global
         fields:
@@ -61,7 +83,11 @@ gungors:
         mixin: global
         events:
           # the sync button: bring the program's devices to its defaults, over what the user did
-          on_sync: {light: 'off', climate: 'off', cover: closed, camera: 'on'}
+          on_sync:
+            light: 'off'
+            climate: 'off'
+            cover: closed
+            camera: 'on'
       bedroom:
         ui: program
         base: "{{ ['global'] + (['nightlight'] if fields.nightlight else []) + (['coverlight'] if fields.coverlight else []) + (['deepsleep_heat'] if fields.deepsleep_heat else []) + (['preheat'] if fields.preheat else []) }}"
@@ -72,16 +98,26 @@ gungors:
           deepsleep_heat: {name: "Derin uyku ısıtma", description: "Uykunun başında ve sonunda oda daha sıcak, derin uyku sırasında normal sıcaklık", default: false, selector: boolean}
           preheat: {name: "Ön ısıtma", description: "Program başlarken oda hedef sıcaklıkta olsun diye ısıtma önceden açılır", default: true, selector: boolean}
         defaults:
-          light: {night: {rgb_color: red}, emergency: {brightness_pct: 100, rgb_color: white}}
+          light:
+            night: {rgb_color: red}
+            emergency: {brightness_pct: 100, rgb_color: white}
         limits:
-          light: {brightness_pct: {max: dim}, rgb_color: [night]}
+          light:
+            brightness_pct: {max: dim}
+            rgb_color: [night]
         events:
-          on_entry: {cover: closed, climate: "{{ fields.heat }}"}
-          on_sync: {light: 'off', cover: closed, climate: "{{ fields.heat }}"}
+          on_entry:
+            cover: closed
+            climate: "{{ fields.heat }}"
+          on_sync:
+            light: 'off'
+            cover: closed
+            climate: "{{ fields.heat }}"
           on_morning: null
           on_evening: null
           on_hold: null
-          on_emergency: {light: emergency}
+          on_emergency:
+            light: emergency
       livingroom:
         ui: program
         base: "{{ ['global'] + (['preheat'] if fields.preheat else []) }}"
@@ -90,31 +126,50 @@ gungors:
           preheat: {name: "Ön ısıtma", description: "Program başlarken oda hedef sıcaklıkta olsun diye ısıtma önceden açılır", default: true, selector: boolean}
           light: {name: "Işık", description: "Tuşa basınca ve programda yanacak ışık rengi", default: inherit, selector: {select: {options: [{value: warm, label: Sıcak beyaz}, {value: white, label: Beyaz}]}}}
         events:
-          on_entry: {climate: "{{ fields.heat }}"}
-          on_sync: {light: "{{ fields.light }}", climate: "{{ fields.heat }}"}
+          on_entry:
+            climate: "{{ fields.heat }}"
+          on_sync:
+            light: "{{ fields.light }}"
+            climate: "{{ fields.heat }}"
       nightlight:
         mixin: bedroom
-        defaults: {light: {nightlamp: {brightness_pct: 10}}}
+        defaults:
+          light:
+            nightlamp: {brightness_pct: 10}
         events:
-          on_sync: {light: nightlamp}
-          on_morning: {light: 'off'}
+          on_sync:
+            light: nightlamp
+          on_morning:
+            light: 'off'
       coverlight:
         mixin: bedroom
-        defaults: {cover: {sleepcover: {current_position: 15}}}
-        limits: {cover: {current_position: {max: sleepcover}}}
+        defaults:
+          cover:
+            sleepcover: {current_position: 15}
+        limits:
+          cover:
+            current_position: {max: sleepcover}
         events:
-          on_entry: {cover: sleepcover}
-          on_sync: {cover: sleepcover}
+          on_entry:
+            cover: sleepcover
+          on_sync:
+            cover: sleepcover
       deepsleep_heat:
         mixin: bedroom
         fields:
           deepsleep_hours: {visibility: {deepsleep_heat: true}, name: "Başta ve sonda kaç saat", description: "Uykunun başından ve sonundan kaç saat daha sıcak tutulsun", default: 1, selector: {number: {min: 0.5, max: 4, step: 0.5}}}
           deepsleep_preset: {visibility: {deepsleep_heat: true}, name: "Başta ve sonda ısı", description: "Uykunun başında ve sonunda kullanılacak ısıtma ayarı", default: cozy, selector: {select: {options: [{value: warm, label: Sıcak}, {value: cozy, label: Rahat}, {value: rest, label: Dinlenme}]}}}
         events:
-          on_entry: {climate: "{{ fields.deepsleep_preset }}"}
-          on_sync: {climate: "{{ fields.deepsleep_preset }}"}
-          on_after_start: {hours: "{{ fields.deepsleep_hours }}", climate: "{{ fields.heat }}"}
-          on_before_end: {hours: "{{ fields.deepsleep_hours }}", climate: "{{ fields.deepsleep_preset }}"}
+          on_entry:
+            climate: "{{ fields.deepsleep_preset }}"
+          on_sync:
+            climate: "{{ fields.deepsleep_preset }}"
+          on_after_start:
+            hours: "{{ fields.deepsleep_hours }}"
+            climate: "{{ fields.heat }}"
+          on_before_end:
+            hours: "{{ fields.deepsleep_hours }}"
+            climate: "{{ fields.deepsleep_preset }}"
       preheat:
         mixin: [bedroom, livingroom]
         fields:
@@ -125,4 +180,6 @@ gungors:
             default: 0.3
             selector: {number: {min: 0.1, max: 3, step: 0.1, unit_of_measurement: "°C/h", mode: box}}
         events:
-          on_preheat: {rate: "{{ fields.preheat_rate }}", hours: 3}
+          on_preheat:
+            rate: "{{ fields.preheat_rate }}"
+            hours: 3
