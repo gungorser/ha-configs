@@ -2,15 +2,22 @@
 
 script:
   # --- doorbell_pause ----------------------------------------------------------------------------
-  # Turns the doorbell camera (Eufy, switch.doorbell_camera_enabled) off for a minute, from the hold
-  # of the koridor0 araba key (event.yaml). input_boolean.doorbell_paused (input_boolean.yaml) marks
+  # Turns the doorbell camera (Eufy, switch.doorbell_camera_enabled) off for `minutes` (default 1),
+  # from a key hold (event.yaml: koridor0 araba key 1 minute, yemek mutfak key 5 minutes). input_boolean.doorbell_paused (input_boolean.yaml) marks
   # the pause, so a restart in between turns the camera back on (automation.yaml, doorbell_pause).
-  # A camera already off by hand stays off; a press during the pause restarts the minute.
+  # A camera already off by hand stays off; a press during the pause starts its time again.
   doorbell_pause:
-    alias: Kapı zili kamerasını 1 dk kapat
-    description: Turns the doorbell camera off for a minute, then on again.
+    alias: Kapı zili kamerasını kısa süre kapat
+    description: Turns the doorbell camera off for some minutes, then on again.
     icon: mdi:doorbell-video
     mode: restart
+    fields:
+      minutes:
+        name: Dakika
+        description: How long the camera stays off
+        default: 1
+        selector:
+          number: {min: 1, max: 60, unit_of_measurement: min}
     sequence:
       - condition: template
         value_template: >-
@@ -22,7 +29,8 @@ script:
       - action: switch.turn_off
         target:
           entity_id: switch.doorbell_camera_enabled
-      - delay: "00:01:00"
+      - delay:
+          minutes: "{{ minutes | default(1) | int(1) }}"
       - action: switch.turn_on
         target:
           entity_id: switch.doorbell_camera_enabled

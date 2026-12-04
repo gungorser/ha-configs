@@ -51,7 +51,7 @@ event:
       - buttons:
           - light                                          # 2: koridor0
           - light: {button: 1, target: {area_id: araba}, hold: null}   # 1: araba (hold below)
-          - custom: {button: 1, action: script.turn_on, target: {entity_id: script.doorbell_pause}}  # 1 hold: doorbell camera off for a minute
+          - custom: {button: 1, action: script.turn_on, target: {entity_id: script.doorbell_pause}, data: {variables: {minutes: 1}}}  # 1 hold: doorbell camera off for a minute
       - link: event.koridor0_pushbutton_action
 
   - platform: gungors
@@ -171,7 +171,8 @@ event:
     features:
       - buttons:
           - light                                                        # 1: yemek
-          - light: {button: 2, target: {entity_id: light.mutfak}}  # 2: mutfak
+          - light: {button: 2, target: {entity_id: light.mutfak}, hold: null}  # 2: mutfak (hold below)
+          - custom: {button: 2, action: script.turn_on, target: {entity_id: script.doorbell_pause}, data: {variables: {minutes: 5}}}  # 2 hold: doorbell camera off for 5 minutes
           - light: {button: 3, target: {area_id: [veranda, avlu, bahce]}}  # 3: the whole garden
       - relay:                                                           # key LEDs
           1: switch.yemek_1
