@@ -1,0 +1,18 @@
+# Stops all containers cleanly before Docker stops at shutdown (managed by ha-configs docker-host).
+# daemon.json has live-restore, so stopping dockerd leaves the containers running; systemd then
+# waited 90 s and SIGKILLed Paperless at the CT 120 shutdown on 2026-12-04. Ordered after
+# docker.service, so its ExecStop runs first when the system goes down.
+[Unit]
+Description=Stop Docker containers cleanly at shutdown
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/bin/sh -c 'docker ps -q | xargs -r docker stop -t 30'
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

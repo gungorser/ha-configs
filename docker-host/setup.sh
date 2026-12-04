@@ -189,9 +189,9 @@ if ! echo "$ADDON_SHA256  $ADDON_DIR/blender_mcp.py" | sha256sum -c --status 2>/
 fi
 
 # --- services --------------------------------------------------------------------------------
-UNITS=(qemu-guest-agent.service fstrim.timer docker.service unattended-upgrades.service blender-mcp-firewall.service)
+UNITS=(qemu-guest-agent.service fstrim.timer docker.service unattended-upgrades.service blender-mcp-firewall.service docker-stop-containers.service)
 # In the container the host trims the disks (fstrim needs CAP_SYS_ADMIN of the host).
-[ $CT = 1 ] && UNITS=(docker.service unattended-upgrades.service blender-mcp-firewall.service)
+[ $CT = 1 ] && UNITS=(docker.service unattended-upgrades.service blender-mcp-firewall.service docker-stop-containers.service)
 for unit in "${UNITS[@]}"; do
   systemctl cat "$unit" >/dev/null 2>&1 || continue
   if { ! systemctl is-enabled -q "$unit" || ! systemctl is-active -q "$unit"; } \

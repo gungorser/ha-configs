@@ -9,6 +9,7 @@ service stacks (`proxy`, `dns`, `auth`, ...) are their own areas on top of this 
 | Base packages: `ca-certificates curl gnupg qemu-guest-agent unattended-upgrades` | apt |
 | Docker Engine + buildx + compose plugin, from Docker's apt repo (key fingerprint checked) | `files/etc/apt/sources.list.d/docker.sources`, `/etc/apt/keyrings/docker.asc` |
 | Docker daemon: `local` log driver (10 MB x 3), `live-restore` | `files/etc/docker/daemon.json` |
+| `docker-stop-containers.service`: stops every container (30 s grace) before Docker at shutdown; with `live-restore` systemd would otherwise SIGKILL them after 90 s | `files/etc/systemd/system/` |
 | Docker starts only with `/srv/data` mounted (the NAS shares are not required) | `files/etc/systemd/system/docker.service.d/10-srv-data.conf` |
 | `set-duckdns-token`: asks for the Duck DNS token without echoing it and writes `/opt/secrets/duckdns.env` (600) | `files/usr/local/sbin/` |
 | `set-pi-smb-credentials` (Pi Samba login for the Paperless migration, `/opt/secrets/pi-smb.cred`) and `set-gemini-key` (`GOOGLEAI_API_KEY` in `/opt/secrets/paperless-gpt.env`): silent prompts, 600 root | `files/usr/local/sbin/` |
