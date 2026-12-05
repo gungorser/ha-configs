@@ -46,6 +46,8 @@ gungors:
           on_entry:
             climate: 'off'
             cover: closed
+          on_morning:
+            light: 'off'                  # sunrise: every light in the house goes off
           on_single:
             light: ['full+color', 'off']
             climate: ['on', 'off']
@@ -126,7 +128,8 @@ gungors:
           on_sync:
             cover: closed                 # a bedroom syncs to closed; with insulation, keepoptimal still wins
             climate: 'on'
-          on_morning: null
+          on_morning:
+            cover: null                   # a bedroom cover is not moved at sunrise (as before); the light-off is inherited from global
           on_evening: null
           on_hold: null
           on_emergency:
@@ -154,8 +157,6 @@ gungors:
             light: nightlamp
           on_entry:
             light: nightlamp
-          on_morning:
-            light: 'off'          # a mixin overrides its class: bedroom's `on_morning: null` stays for the cover, only the light goes off
       coverlight:
         mixin: bedroom
         fields:
