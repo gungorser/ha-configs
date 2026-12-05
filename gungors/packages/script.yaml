@@ -110,3 +110,23 @@ script:
           entity_id: calendar.program
         data:
           uid: 8954ae369242406f9f50f640b72e7fe7
+
+  # Phone finder slots of the NSPanel (a slot cannot pass fields): each calls telefon_caldir with its
+  # phone. telefon_caldir is mode restart, so ringing the second phone stops the first one's rounds.
+  sercan_telefon_bul:
+    alias: Sercan'ın telefonunu çaldır
+    icon: mdi:cellphone-sound
+    mode: single
+    sequence:
+      - action: script.telefon_caldir
+        data:
+          notify: notify.mobile_app_sm_s931b
+
+  melike_telefon_bul:
+    alias: Melike'nin telefonunu çaldır
+    icon: mdi:cellphone-sound
+    mode: single
+    sequence:
+      - action: script.telefon_caldir
+        data:
+          notify: notify.mobile_app_melike
