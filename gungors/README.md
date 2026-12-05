@@ -12,7 +12,7 @@
   deploy shell_commands for all areas (root README).
 - `dashboards/<name>.yaml`: YAML dashboards, registered in `packages/lovelace.yaml`
   (`filename: gungors/dashboards/<name>.yaml`; `floorplan` = old 2D, `floorplan_3d`, `program`,
-  `unnecessary`).
+  `gungors`: the control dashboard, Baseline card and the integration's action buttons).
 
 ## Deploy
 `configs_deploy` with `{"area": "gungors"}` (shared swap, `../swap.sh`; both folders at once). Then

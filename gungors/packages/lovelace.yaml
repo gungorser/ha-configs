@@ -9,12 +9,12 @@ lovelace:
     - url: /local/community/ha-floorplan/floorplan.js
       type: module
   dashboards:
-    roomstate-dashboard:
+    gungors-dashboard:
       mode: yaml
-      title: Gereksiz
-      icon: mdi:power
+      title: Gungors
+      icon: mdi:cog-outline
       show_in_sidebar: true
-      filename: gungors/dashboards/unnecessary.yaml
+      filename: gungors/dashboards/gungors.yaml
     floorplan-dashboard:
       mode: yaml
       title: Floorplan
