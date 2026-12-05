@@ -1,6 +1,8 @@
 # NSPanel in the salon (Blackymas NSPanel blueprint, /config/blueprints/automation/Blackymas/).
 # Moved from the UI (automations.yaml); the id is kept so the entity keeps its history. Edit here
 # and reload automations; the blueprint form in the UI is read-only for package automations.
+# One button page with three actions (Kaan uyku, Sync takvim, Sync config); the pages with the house's
+# entities (Giris, Odalar, 3. kat) were dropped on 2026-12-05. Home screen, climate and utilities stay.
 
 automation:
   - id: "1724707841190"
@@ -24,61 +26,14 @@ automation:
         right_button_entity: light.salon
         right_button_name: Avize
 
-        # button page 1
-        button_page01_label: Giris
-        entity01: media_player.gungors_tv
-        entity01_name: TV
-        entity02: vacuum.xiaomi_robot_vacuum_x20
-        entity02_name: supurge
-        entity03: light.koridor0
-        entity03_name: Koridor
-        entity04: switch.banyo_roomstate
-        entity04_name: Banyo
-        entity05: climate.thermostat_hc1
-        entity05_name: termostat
-        entity06: script.kaan_gunduz_uyku
-        entity06_name: Kaan uyku
-        entity07: button.gungor_customizations_evi_senkronla
-        entity07_name: Sync takvim
-        entity08: light.yemek
-        entity08_name: Yemek Masasi
-
-        # button page 2
-        button_page02_label: Odalar (Gereksizse sondur...)
-        entity09: switch.melike_roomstate
-        entity09_name: Melike Ofis
-        entity09_icon: ""
-        entity09_icon_color: [246, 0, 250]
-        entity10: switch.misafir_roomstate
-        entity10_name: Misafir Odasi
-        entity10_icon_color: [0, 187, 250]
-        entity11: switch.koridor_roomstate
-        entity11_name: Koridorlar
-        entity12: switch.banyo_roomstate
-        entity12_name: Banyo
-        entity12_icon_color: [250, 0, 0]
-        entity13: switch.sercan_roomstate
-        entity13_name: Sercan Ofis
-        entity14: switch.yatak_roomstate
-        entity14_name: Yatak Odasi
-        entity14_icon_color: [250, 242, 0]
-        entity15: switch.garaj_roomstate
-        entity15_name: Garaj
-        entity16: switch.bahce_roomstate
-        entity16_name: Bahçe
-
-        # button page 3 (the washing machine automation, entity17 before, was removed on 2026-09-28)
-        button_page03_label: 3. kat
-        entity17: script.sync_home_config
-        entity17_name: Sync config
-        entity18: cover.misafir
-        entity18_name: Misafir odası perde
-        entity19: cover.yatak
-        entity19_name: Yatak odası perde
-        entity20: cover.sercan
-        entity20_name: Sercan perde
-        entity21: fan.banyo_fan
-        entity21_name: Banyo fan
+        # one button page: the actions only (no entities of the house)
+        button_page01_label: Eylemler
+        entity01: script.kaan_gunduz_uyku
+        entity01_name: Kaan uyku
+        entity02: button.gungor_customizations_evi_senkronla
+        entity02_name: Sync takvim
+        entity03: script.sync_home_config
+        entity03_name: Sync config
 
         entity_page01_label: isinma
         entity_page02_label: elektrik
