@@ -3,8 +3,8 @@
 template:
   # --- dashboards --------------------------------------------------------------------------------
   # Floorplan 3D: the car on the kat0 driveway (card show.araba) follows whether a car is parked in
-  # our spot. The doorbell camera's top view looks along the driveway: our spot is a fixed polygon in
-  # the image, the car on the right under the roof is the neighbours'. The picture goes to the
+  # our spot. The doorbell camera's top view looks along the driveway: our car is the white hatchback
+  # that parks under the roof on the right of the driveway. The picture goes to the
   # Google AI task, which answers yes or no. The doorbell runs on a battery and its plain snapshot is
   # an encrypted thumbnail (the AI task could not read it, so the answer never came and the sensor
   # kept its last state). So each check opens the P2P livestream first, waits until the camera
@@ -47,16 +47,13 @@ template:
           entity_id: ai_task.google_ai_task
           instructions: >-
             Doorbell camera picture: two views stacked. Look only at the top view, which looks
-            along the driveway. The camera angle is fixed. Our parking spot is the polygon with
-            these corners, as fractions of the image width and height (x from left, y from top):
-            (0.38, 0.57), (0.61, 0.58), (0.93, 0.85), (0.87, 0.99), (0.42, 0.99), (0.40, 0.59).
-            Answer present true only if most of a car's body is inside this polygon. Cars outside
-            it do not count: the neighbour's white car on the right under the roof, cars on the
-            street, cars further in the carport. People and other objects do not count.
-            Answer present true or false.
+            along the driveway; the camera angle is fixed. Our car is a white hatchback and its
+            parking place is the spot on the right side of the driveway, under the roof. Answer
+            present true if a white car is parked in that spot, false if the spot is empty or only
+            cars of other colours, cars on the street or people are there. Answer present true or false.
           structure:
             present:
-              description: true if most of a car's body is inside our parking spot polygon in the top view
+              description: true if our white hatchback is parked in its spot under the roof on the right of the driveway
               required: true
               selector:
                 boolean:
