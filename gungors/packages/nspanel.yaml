@@ -28,7 +28,7 @@ automation:
         button_page01_label: Giris
         entity01: media_player.gungors_tv
         entity01_name: TV
-        entity02: vacuum.robot_vacuum
+        entity02: vacuum.xiaomi_robot_vacuum_x20
         entity02_name: supurge
         entity03: light.koridor0
         entity03_name: Koridor
@@ -36,6 +36,10 @@ automation:
         entity04_name: Banyo
         entity05: climate.thermostat_hc1
         entity05_name: termostat
+        entity06: script.kaan_gunduz_uyku
+        entity06_name: Kaan uyku
+        entity07: button.gungor_customizations_evi_senkronla
+        entity07_name: Sync takvim
         entity08: light.yemek
         entity08_name: Yemek Masasi
 
@@ -63,8 +67,10 @@ automation:
         entity16: switch.bahce_roomstate
         entity16_name: Bahçe
 
-        # button page 3 (entity17, the washing machine automation, was removed on 2026-09-28)
+        # button page 3 (the washing machine automation, entity17 before, was removed on 2026-09-28)
         button_page03_label: 3. kat
+        entity17: script.sync_home_config
+        entity17_name: Sync config
         entity18: cover.misafir
         entity18_name: Misafir odası perde
         entity19: cover.yatak
@@ -78,16 +84,16 @@ automation:
         entity_page02_label: elektrik
 
         # climate
-        climate: climate.salon_climate
+        climate: climate.salon
         climate_chip_always_visible: true
-        climate_value01: climate.misafir_climate
+        climate_value01: climate.misafir
         climate_value01_icon: ""
         climate_value01_icon_color: [0, 0, 255]
-        climate_value02: climate.melike_climate
+        climate_value02: climate.melike
         climate_value02_icon_color: [255, 0, 255]
-        climate_value03: climate.yatak_climate_1
+        climate_value03: climate.yatak
         climate_value03_icon_color: [255, 255, 255]
-        climate_value04: climate.sercan_climate
+        climate_value04: climate.sercan
         climate_value04_icon: ""
         climate_value04_icon_color: [0, 0, 255]
 
