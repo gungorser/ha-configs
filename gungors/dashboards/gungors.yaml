@@ -1,5 +1,6 @@
 views:
-  - title: Gereksiz
+  - title: Baseline
+    path: baseline
     type: sections
     max_columns: 1
     sections:
@@ -47,6 +48,54 @@ views:
               - cover.yatak
               - cover.koridor1
     badges: []
+  - title: Bakım
+    path: bakim
+    type: sections
+    max_columns: 2
+    sections:
+      # Action buttons of the gungors integration. The config menu keeps its own copies; both press the
+      # same button entities / services. New buttons of the integration are added here.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Senkronizasyon
+          - type: tile
+            entity: button.gungor_customizations_evi_senkronla
+            name: Evi senkronla
+            icon: mdi:home-sync
+            vertical: false
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.gungor_customizations_evi_senkronla
+              confirmation:
+                text: Tüm cihazlar programın senkron değerine getirilsin mi?
+          - type: tile
+            entity: button.immich_sync
+            name: Immich senkron
+            icon: mdi:image-sync
+            vertical: false
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.immich_sync
+              confirmation:
+                text: Immich çalıştırılsın mı?
+      - type: grid
+        cards:
+          - type: heading
+            heading: Entegrasyon
+          - type: button
+            name: Gungors yeniden yükle
+            icon: mdi:reload
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: gungors.reload
+              confirmation:
+                text: Gungors yapılandırması yeniden yüklensin mi?
   - title: Kamera
     path: kamera
     cards:
