@@ -93,23 +93,10 @@ script:
             tag: telefon_caldir
 
   # --- NSPanel buttons ---------------------------------------------------------------------------
-  # Slots of the NSPanel button page 1 (nspanel.yaml). Sync is the integration's own
+  # Slots of the NSPanel button page 1 (nspanel.yaml). The timeless programs are the integration's own
+  # switches (switch.gungor_customizations_*), Sync is the integration's own
   # button.gungor_customizations_evi_senkronla (every device to the on_sync of its top layer, the open
   # programs included), used on the panel as is.
-
-  # Starts the timeless program of Kaan's daytime sleep (uid in calendar.program's `timeless`
-  # attribute); it runs 24 hours unless stopped (gungors.stop_program, program card).
-  kaan_gunduz_uyku:
-    alias: Kaan gündüz uykusu
-    description: Starts Kaan's daytime sleep program.
-    icon: mdi:baby-face-outline
-    mode: single
-    sequence:
-      - action: gungors.start_program
-        target:
-          entity_id: calendar.program
-        data:
-          uid: 8954ae369242406f9f50f640b72e7fe7
 
   # Phone finder slots of the NSPanel (a slot cannot pass fields): each calls telefon_caldir with its
   # phone. telefon_caldir is mode restart, so ringing the second phone stops the first one's rounds.
