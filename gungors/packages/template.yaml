@@ -7,7 +7,7 @@ template:
   # that parks under the roof on the right of the driveway. The picture goes to the
   # Google AI task, which answers yes or no. The doorbell runs on a battery and its plain snapshot is
   # an encrypted thumbnail (the AI task could not read it, so the answer never came and the sensor
-  # kept its last state). So each check opens the P2P livestream first, waits until the camera
+  # kept its last state). So each check first stops any stale stream (the add-on can keep one open while the camera shows idle, and then refuses to start), opens the P2P livestream, waits until the camera
   # streams, takes the picture, and closes the stream (about 10 s). Checks: 2 minutes after the
   # doorbell sees a person (someone getting out of a car) or rings, every hour, at start and after
   # a template reload. The picture is asked twice, 4 s apart; the state changes only when both answers agree.
@@ -33,6 +33,10 @@ template:
       - delay:
           seconds: >-
             {{ 120 if trigger.platform == 'state' else 0 }}
+      - action: eufy_security.stop_p2p_livestream   # clears a stream the add-on still thinks is open
+        continue_on_error: true
+        target:
+          entity_id: camera.doorbell
       - action: eufy_security.start_p2p_livestream
         continue_on_error: true
         target:
