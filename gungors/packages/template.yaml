@@ -10,7 +10,8 @@ template:
   # kept its last state). So each check opens the P2P livestream first, waits until the camera
   # streams, takes the picture, and closes the stream (about 10 s). Checks: 2 minutes after the
   # doorbell sees a person (someone getting out of a car) or rings, every hour, at start and after
-  # a template reload. A paused or off camera, or a failed or unclear answer, keeps the last state.
+  # a template reload. The picture is asked twice, 4 s apart; the state changes only when both answers agree.
+  # A paused or off camera, or a failed, unclear or disagreeing answer, keeps the last state.
   - triggers:
       - trigger: state
         entity_id: binary_sensor.doorbell_person_detected
@@ -43,24 +44,46 @@ template:
       - action: ai_task.generate_data
         continue_on_error: true
         data:
-          task_name: floorplan araba
+          task_name: floorplan araba 1
           entity_id: ai_task.google_ai_task
           instructions: >-
             Doorbell camera picture: two views stacked. Look only at the top view, which looks
-            along the driveway; the camera angle is fixed. Our car is a white hatchback and its
-            parking place is the spot on the right side of the driveway, under the roof. Answer
-            present true if a white car is parked in that spot, false if the spot is empty or only
-            cars of other colours, cars on the street or people are there. Answer present true or false.
+            along the driveway; the camera angle is fixed. Our white hatchback parks in the spot
+            on the right side of the driveway, under the roof. Is there a car in that spot? Cars
+            of the neighbours may stand to the right of it or further in the carport: they do not
+            count, and neither do cars on the street or people. Answer present true or false.
           structure:
             present:
-              description: true if our white hatchback is parked in its spot under the roof on the right of the driveway
+              description: true if a car stands in the parking spot of our white hatchback, not counting neighbours' cars
               required: true
               selector:
                 boolean:
           attachments:
             - media_content_id: media-source://camera/camera.doorbell
               media_content_type: image/jpeg
-        response_variable: result
+        response_variable: result1
+      - delay: "00:00:04"
+      - action: ai_task.generate_data
+        continue_on_error: true
+        data:
+          task_name: floorplan araba 2
+          entity_id: ai_task.google_ai_task
+          instructions: >-
+            Doorbell camera picture: two views stacked. Look only at the top view, which looks
+            along the driveway; the camera angle is fixed. Our white hatchback parks in the spot
+            on the right side of the driveway, under the roof. Is there a car in that spot? Cars
+            of the neighbours may stand to the right of it or further in the carport: they do not
+            count, and neither do cars on the street or people. Answer present true or false.
+          structure:
+            present:
+              description: true if a car stands in the parking spot of our white hatchback, not counting neighbours' cars
+              required: true
+              selector:
+                boolean:
+          attachments:
+            - media_content_id: media-source://camera/camera.doorbell
+              media_content_type: image/jpeg
+        response_variable: result2
       - action: eufy_security.stop_p2p_livestream
         continue_on_error: true
         target:
@@ -70,8 +93,10 @@ template:
         unique_id: floorplan_araba
         icon: mdi:car-hatchback
         state: >-
-          {% if result is defined and result.data is mapping and result.data.present is boolean %}
-            {{ result.data.present }}
+          {% set a = result1.data.present if result1 is defined and result1.data is mapping else none %}
+          {% set b = result2.data.present if result2 is defined and result2.data is mapping else none %}
+          {% if a is boolean and a == b %}
+            {{ a }}
           {% else %}
             {{ this.state == 'on' }}
           {% endif %}
