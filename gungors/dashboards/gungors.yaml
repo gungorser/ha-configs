@@ -1,6 +1,7 @@
 views:
   - title: Baseline
     path: baseline
+    icon: mdi:chart-timeline-variant
     type: sections
     max_columns: 1
     sections:
@@ -50,6 +51,7 @@ views:
     badges: []
   - title: Bakım
     path: bakim
+    icon: mdi:wrench
     type: sections
     max_columns: 1
     sections:
@@ -85,6 +87,7 @@ views:
                 text: Immich çalıştırılsın mı?
   - title: Kamera
     path: kamera
+    icon: mdi:cctv
     cards:
       # Native live view (go2rtc / HA WebRTC); the WebRTC Camera custom integration was removed.
       - type: picture-entity
@@ -97,6 +100,7 @@ views:
         show_state: false
   - title: Program
     path: program
+    icon: mdi:calendar-clock
     type: panel
     cards:
       - type: custom:gungors-program-card
