@@ -2,7 +2,7 @@
 
 Our own blueprints, used from packages as `path: gungorser/<name>.yaml`.
 
-- `template/`: `roomstate.yaml` (gungors/packages/template.yaml).
+- `template/`: none now (roomstate was removed on 2026-12-05).
 - `automation/`: none now (`.gitkeep` keeps the folder for the deploy; light_with_sensor was
   replaced by the gungors `occupancy` feature).
 
