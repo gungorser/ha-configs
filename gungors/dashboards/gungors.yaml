@@ -85,18 +85,24 @@ views:
                 entity_id: button.immich_sync
               confirmation:
                 text: Immich çalıştırılsın mı?
-          - type: tile
-            entity: sensor.immich_processing
-            name: Immich işleme
-            vertical: false
-          - type: tile
-            entity: sensor.immich_video_queue
-            name: Immich video kuyruğu
-            vertical: false
-          - type: tile
-            entity: sensor.immich_photo_queue
-            name: Immich fotoğraf kuyruğu
-            vertical: false
+      # Read-only Immich status: a markdown card, so unknown/unavailable states read as sentences.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Immich
+            icon: mdi:image-multiple
+          - type: markdown
+            content: |-
+              {% set st = states('sensor.immich_processing') %}
+              {% set v = states('sensor.immich_video_queue') %}
+              {% set f = states('sensor.immich_photo_queue') %}
+              {% set last = state_attr('sensor.immich_processing', 'last_run') %}
+              | | |
+              |:--|:--|
+              | **Albüm işleme** | {{ {'tamam': 'Tamam', 'çalışıyor': 'Çalışıyor…', 'hata': 'Hata'}.get(st, 'Henüz çalışmadı') }} |
+              | **Son çalışma** | {{ as_timestamp(last) | timestamp_custom('%d.%m.%Y %H:%M') if last else '—' }} |
+              | **Video kuyruğu** | {% if v in ['unknown', 'unavailable', 'none'] %}Video taraması kapalı veya henüz başlamadı{% elif v | int(0) == 0 %}Kuyruk boş{% else %}{{ v }} video bekliyor{% endif %}{% if state_attr('sensor.immich_video_queue', 'taranan') is not none %} · {{ state_attr('sensor.immich_video_queue', 'taranan') }} tarandı{% endif %} |
+              | **Fotoğraf kuyruğu** | {% if f in ['unknown', 'unavailable', 'none'] %}Immich'e ulaşılamıyor{% elif f | int(0) == 0 %}Kuyruk boş{% else %}{{ f }} iş bekliyor{% endif %} |
   - title: Kamera
     path: kamera
     icon: mdi:cctv
