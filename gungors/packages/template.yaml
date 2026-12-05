@@ -5,21 +5,41 @@ template:
   # Floorplan 3D: the car on the kat0 driveway (card show.araba) follows whether a car is parked in
   # our spot. The doorbell camera's top view looks along the driveway: our spot is a fixed polygon in
   # the image, the car on the right under the roof is the neighbours'. The picture goes to the
-  # Google AI task, which answers yes or no. The doorbell runs on a battery, so its picture is the last
-  # one it took. Its motion sensor stays off; an event shows as a new image.doorbell_event_image, so
-  # the check runs 5 minutes after the last event, every hour, at start and after a template reload.
-  # A failed or unclear answer keeps the last state.
+  # Google AI task, which answers yes or no. The doorbell runs on a battery and its plain snapshot is
+  # an encrypted thumbnail (the AI task could not read it, so the answer never came and the sensor
+  # kept its last state). So each check opens the P2P livestream first, waits until the camera
+  # streams, takes the picture, and closes the stream (about 10 s). Checks: 2 minutes after the
+  # doorbell sees a person (someone getting out of a car) or rings, every hour, at start and after
+  # a template reload. A paused or off camera, or a failed or unclear answer, keeps the last state.
   - triggers:
       - trigger: state
-        entity_id: image.doorbell_event_image
-        for: "00:05:00"
+        entity_id: binary_sensor.doorbell_person_detected
+        to: "on"
+      - trigger: state
+        entity_id: binary_sensor.doorbell_ringing
+        to: "on"
       - trigger: time_pattern
         minutes: 0
       - trigger: homeassistant
         event: start
       - trigger: event
         event_type: event_template_reloaded
+    conditions:
+      - condition: state
+        entity_id: switch.doorbell_camera_enabled
+        state: "on"
     actions:
+      - delay:
+          seconds: >-
+            {{ 120 if trigger.platform == 'state' else 0 }}
+      - action: eufy_security.start_p2p_livestream
+        continue_on_error: true
+        target:
+          entity_id: camera.doorbell
+      - wait_template: "{{ is_state('camera.doorbell', 'streaming') }}"
+        timeout: "00:00:20"
+        continue_on_timeout: true
+      - delay: "00:00:03"
       - action: ai_task.generate_data
         continue_on_error: true
         data:
@@ -44,6 +64,10 @@ template:
             - media_content_id: media-source://camera/camera.doorbell
               media_content_type: image/jpeg
         response_variable: result
+      - action: eufy_security.stop_p2p_livestream
+        continue_on_error: true
+        target:
+          entity_id: camera.doorbell
     binary_sensor:
       - name: Floorplan araba
         unique_id: floorplan_araba
