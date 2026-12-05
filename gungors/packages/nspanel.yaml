@@ -30,10 +30,16 @@ automation:
         button_page01_label: Eylemler
         entity01: script.kaan_gunduz_uyku
         entity01_name: Kaan uyku
+        entity01_icon: mdi:baby-face-outline
+        entity01_icon_color: [0, 187, 250]
         entity02: button.gungor_customizations_evi_senkronla
-        entity02_name: Sync takvim
-        entity03: script.sync_home_config
-        entity03_name: Sync config
+        entity02_name: Sync
+        entity02_icon: mdi:sync
+        entity02_icon_color: [0, 200, 0]
+        entity03: switch.gungor_customizations_tatil_modu   # on = away: the calendar is on hold
+        entity03_name: Home/Away
+        entity03_icon: mdi:home-export-outline
+        entity03_icon_color: [250, 150, 0]
 
         entity_page01_label: isinma
         entity_page02_label: elektrik
