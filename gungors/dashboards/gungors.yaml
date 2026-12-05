@@ -49,7 +49,7 @@ views:
               - cover.yatak
               - cover.koridor1
     badges: []
-  - title: Bakım
+  - title: Senkronizasyon
     path: bakim
     icon: mdi:wrench
     type: sections
@@ -85,6 +85,18 @@ views:
                 entity_id: button.immich_sync
               confirmation:
                 text: Immich çalıştırılsın mı?
+          - type: tile
+            entity: sensor.immich_processing
+            name: Immich işleme
+            vertical: false
+          - type: tile
+            entity: sensor.immich_video_queue
+            name: Immich video kuyruğu
+            vertical: false
+          - type: tile
+            entity: sensor.immich_photo_queue
+            name: Immich fotoğraf kuyruğu
+            vertical: false
   - title: Kamera
     path: kamera
     icon: mdi:cctv
