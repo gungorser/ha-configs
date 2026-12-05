@@ -1,6 +1,7 @@
 # NSPanel in the salon (Blackymas NSPanel blueprint, /config/blueprints/automation/Blackymas/).
 # Moved from the UI (automations.yaml); the id is kept so the entity keeps its history. Edit here
 # and reload automations; the blueprint form in the UI is read-only for package automations.
+# Two button pages only (Giris, Odalar); the 3. kat page (covers, bathroom fan) was dropped on 2026-12-05.
 
 automation:
   - id: "1724707841190"
@@ -54,9 +55,9 @@ automation:
         entity10_icon_color: [0, 187, 250]
         entity11: switch.koridor_roomstate
         entity11_name: Koridorlar
-        entity12: switch.banyo_roomstate
-        entity12_name: Banyo
-        entity12_icon_color: [250, 0, 0]
+        # entity12 was a second Banyo (entity04 has it); now the sync-to-home-config button
+        entity12: script.sync_home_config
+        entity12_name: Sync config
         entity13: switch.sercan_roomstate
         entity13_name: Sercan Ofis
         entity14: switch.yatak_roomstate
@@ -66,19 +67,6 @@ automation:
         entity15_name: Garaj
         entity16: switch.bahce_roomstate
         entity16_name: Bahçe
-
-        # button page 3 (the washing machine automation, entity17 before, was removed on 2026-09-28)
-        button_page03_label: 3. kat
-        entity17: script.sync_home_config
-        entity17_name: Sync config
-        entity18: cover.misafir
-        entity18_name: Misafir odası perde
-        entity19: cover.yatak
-        entity19_name: Yatak odası perde
-        entity20: cover.sercan
-        entity20_name: Sercan perde
-        entity21: fan.banyo_fan
-        entity21_name: Banyo fan
 
         entity_page01_label: isinma
         entity_page02_label: elektrik

@@ -93,7 +93,7 @@ script:
             tag: telefon_caldir
 
   # --- NSPanel buttons ---------------------------------------------------------------------------
-  # Slots of the NSPanel button page 1 and 3 (nspanel.yaml). Sync to takvim is the integration's own
+  # Slots of the NSPanel button pages 1 and 2 (nspanel.yaml). Sync to takvim is the integration's own
   # button.gungor_customizations_evi_senkronla (every device to the on_sync of its top layer, the open
   # programs included), used on the panel as is.
 
