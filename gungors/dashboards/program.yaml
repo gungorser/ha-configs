@@ -1,7 +1,0 @@
-views:
-  - title: Program
-    path: program
-    type: panel
-    cards:
-      - type: custom:gungors-program-card
-        entity: calendar.program

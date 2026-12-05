@@ -12,7 +12,7 @@ lovelace:
     gungors-dashboard:
       mode: yaml
       title: Gungors
-      icon: mdi:cog-outline
+      icon: gungors:logo
       show_in_sidebar: true
       filename: gungors/dashboards/gungors.yaml
     floorplan-dashboard:
@@ -21,12 +21,6 @@ lovelace:
       icon: mdi:floor-plan
       show_in_sidebar: true
       filename: gungors/dashboards/floorplan.yaml
-    program-dashboard:
-      mode: yaml
-      title: Program
-      icon: mdi:calendar-clock
-      show_in_sidebar: true
-      filename: gungors/dashboards/program.yaml
     floorplan3d-dashboard:
       mode: yaml
       title: Floorplan 3D
