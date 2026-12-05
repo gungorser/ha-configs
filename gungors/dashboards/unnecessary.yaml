@@ -6,10 +6,10 @@ views:
       - type: grid
         cards:
           - type: custom:gungors-rooms-card
-            title: Gereksizse söndür
+            title: Baseline'dan sapanlar
             grid_options:
               columns: full
-            # Default whitelist; each user can override it from the card's settings (gear icon).
+            # Default whitelist (the card shows those that deviate from the chosen baseline, Genel or Takvim); each user can override it from the card's settings (gear icon).
             entities:
               - light.salon
               - light.mutfak
@@ -39,6 +39,13 @@ views:
               - light.koridor2
               - light.araba
               - light.tavan
+              # covers: judged by the baseline (closed unless a class says otherwise)
+              - cover.salon
+              - cover.bebek
+              - cover.misafir
+              - cover.sercan
+              - cover.yatak
+              - cover.koridor1
     badges: []
   - title: Kamera
     path: kamera
