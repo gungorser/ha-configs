@@ -1,7 +1,7 @@
 # NSPanel in the salon (Blackymas NSPanel blueprint, /config/blueprints/automation/Blackymas/).
 # Moved from the UI (automations.yaml); the id is kept so the entity keeps its history. Edit here
 # and reload automations; the blueprint form in the UI is read-only for package automations.
-# One button page with three actions (Kaan uyku, Sync takvim, Sync config); the pages with the house's
+# One button page with five actions (Kaan uyku, Sync, Home/Away, Sercan tel., Melike tel.); the pages with the house's
 # entities (Giris, Odalar, 3. kat) were dropped on 2026-12-05. Home screen, climate and utilities stay.
 
 automation:
@@ -40,6 +40,14 @@ automation:
         entity03_name: Home/Away
         entity03_icon: mdi:home-export-outline
         entity03_icon_color: [250, 150, 0]
+        entity04: script.sercan_telefon_bul
+        entity04_name: Sercan tel.
+        entity04_icon: mdi:cellphone-sound
+        entity04_icon_color: [0, 120, 255]
+        entity05: script.melike_telefon_bul
+        entity05_name: Melike tel.
+        entity05_icon: mdi:cellphone-sound
+        entity05_icon_color: [255, 0, 255]
 
         entity_page01_label: isinma
         entity_page02_label: elektrik
