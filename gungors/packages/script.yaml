@@ -91,3 +91,38 @@ script:
           message: clear_notification
           data:
             tag: telefon_caldir
+
+  # --- NSPanel buttons ---------------------------------------------------------------------------
+  # Slots of the NSPanel button page 1 and 3 (nspanel.yaml). Sync to takvim is the integration's own
+  # button.gungor_customizations_evi_senkronla (every device to the on_sync of its top layer, the open
+  # programs included), used on the panel as is.
+
+  # Every gungors light, climate and cover to the fixed classes' on_sync, the open programs left out
+  # (gungors.apply_baseline, mode global; README "Baseline").
+  sync_home_config:
+    alias: Evi ev konfigürasyonuna senkronla
+    description: Brings every gungors device to the fixed classes' on_sync, without the programs.
+    icon: mdi:home-cog
+    mode: single
+    sequence:
+      - action: gungors.apply_baseline
+        target:
+          entity_id: >-
+            {{ integration_entities('gungors')
+               | select('match', '^(light|climate|cover)\\.') | list }}
+        data:
+          mode: global
+
+  # Starts the timeless program of Kaan's daytime sleep (uid in calendar.program's `timeless`
+  # attribute); it runs 24 hours unless stopped (gungors.stop_program, program card).
+  kaan_gunduz_uyku:
+    alias: Kaan gündüz uykusu
+    description: Starts Kaan's daytime sleep program.
+    icon: mdi:baby-face-outline
+    mode: single
+    sequence:
+      - action: gungors.start_program
+        target:
+          entity_id: calendar.program
+        data:
+          uid: 8954ae369242406f9f50f640b72e7fe7
