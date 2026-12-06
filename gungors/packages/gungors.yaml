@@ -159,16 +159,15 @@ gungors:
             light: nightlamp
       coverlight:
         mixin: bedroom
-        fields:
-          open_position: {name: "Perde aralık konumu", description: "Perde 'açık' denince ne kadar açılacak (%)", default: 15, selector: {number: {min: 0, max: 100, step: 5}}}
         defaults:
           constants:
             cover:
-              # by the sun: shut while it is up, ajar (open_position) while it is down
-              shade: {current_position: "{{ 0 if is_state('sun.sun', 'above_horizon') else fields.open_position }}"}
+              ajar: {current_position: 15}   # fixed: the cover stays a little open so light seeps in
           variables:
             cover:
-              open: {current_position: "{{ fields.open_position }}"}
+              # by the sun: shut while it is up, ajar while it is down
+              shade: "{{ 'closed' if is_state('sun.sun', 'above_horizon') else 'ajar' }}"
+              open: ajar                      # shadows the global open (100): `open` means ajar in these programs
         limits:
           cover:
             current_position: {max: open}
