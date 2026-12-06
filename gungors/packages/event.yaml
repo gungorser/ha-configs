@@ -97,7 +97,7 @@ event:
           - light
           - cover
           - climate
-          - program: {program: "Kaan gündüz uyku", duration: "03:00:00"}  # at most 3 h
+          - program: ["Kaan uyku"]  # on-demand run (3h) outside the timings, pause inside
       - link: event.bebek_pushbutton_action
 
   - platform: gungors
