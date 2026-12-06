@@ -109,12 +109,17 @@ gungors:
           coverlight: {name: "Perde aralık kalsın", description: "Perde tamamen kapanmasın, ışık süzülsün", default: false, selector: boolean}
           deepsleep_heat: {name: "Derin uyku ısıtma", description: "Uykunun başında ve sonunda oda daha sıcak, derin uyku sırasında normal sıcaklık", default: false, selector: boolean}
           preheat: {name: "Ön ısıtma", description: "Program başlarken oda hedef sıcaklıkta olsun diye ısıtma önceden açılır", default: true, selector: boolean}
+          warm_temperature: {name: "Sıcak sıcaklığı", description: "Bu odada Sıcak ısıtma ayarının sıcaklığı (°C); boşsa genel değer", default: "{{ global.warm_temperature }}", selector: {number: {min: 5, max: 30, step: 0.5}}}
+          cozy_temperature: {name: "Rahat sıcaklığı", description: "Bu odada Rahat ısıtma ayarının sıcaklığı (°C); boşsa genel değer", default: "{{ global.cozy_temperature }}", selector: {number: {min: 5, max: 30, step: 0.5}}}
         defaults:
           constants:
             light:
               night: {rgb_color: red}
               emergency: {brightness_pct: 100, rgb_color: white}
           variables:
+            climate:
+              warm: {temperature: "{{ fields.warm_temperature }}"}   # per room, defaults to the global value
+              cozy: {temperature: "{{ fields.cozy_temperature }}"}
             light:
               color: night                    # overrides the global color constant: a bedroom light is red
         limits:
