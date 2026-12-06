@@ -169,3 +169,44 @@ template:
             {% set matches = resp | regex_findall('u0 ([^/]+)/') %}
             {{ matches[0] if matches | count > 0 else 'unknown' }}
           {% endif %}
+
+  # --- nspanel -----------------------------------------------------------------------------------
+  # The Blackymas NSPanel blueprint cannot show a select on its button page, so the program selects
+  # (gungors 3.20: off / auto / manual) get a panel-only switch each. On = the program runs on demand
+  # (manual), off = back to its normal mode (Kaan uyku: auto, so the calendar timings keep working;
+  # Calisma odasi: off). A calendar run in auto shows as off on the panel.
+  - switch:
+      - name: Panel Kaan uyku
+        unique_id: panel_kaan_uyku
+        icon: mdi:baby-face-outline
+        state: "{{ is_state('select.gungor_customizations_kaan_uyku', 'manual') }}"
+        availability: "{{ not is_state('select.gungor_customizations_kaan_uyku', ['unavailable', 'unknown']) }}"
+        turn_on:
+          - action: select.select_option
+            target:
+              entity_id: select.gungor_customizations_kaan_uyku
+            data:
+              option: manual
+        turn_off:
+          - action: select.select_option
+            target:
+              entity_id: select.gungor_customizations_kaan_uyku
+            data:
+              option: auto
+      - name: Panel Calisma odasi
+        unique_id: panel_calisma_odasi
+        icon: mdi:laptop
+        state: "{{ is_state('select.gungor_customizations_calisma_odasi', 'manual') }}"
+        availability: "{{ not is_state('select.gungor_customizations_calisma_odasi', ['unavailable', 'unknown']) }}"
+        turn_on:
+          - action: select.select_option
+            target:
+              entity_id: select.gungor_customizations_calisma_odasi
+            data:
+              option: manual
+        turn_off:
+          - action: select.select_option
+            target:
+              entity_id: select.gungor_customizations_calisma_odasi
+            data:
+              option: "off"
