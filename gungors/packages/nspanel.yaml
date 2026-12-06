@@ -28,7 +28,7 @@ automation:
 
         # one button page: the actions only (no entities of the house)
         button_page01_label: Eylemler
-        entity01: switch.gungor_customizations_kaan_gunduz_uyku   # timeless program, on = running
+        entity01: switch.gungor_customizations_kaan_uyku   # timed + on_demand program (gungors 3.19): on = enabled, off = disabled
         entity01_name: Kaan uyku
         entity01_icon: mdi:baby-face-outline
         entity01_icon_color: [0, 187, 250]
