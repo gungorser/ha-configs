@@ -149,7 +149,7 @@ views:
                           {%- set gun = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'] -%}
                           {%- set ay = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'] -%}
                           {%- macro tarih(s) -%}{%- set d = as_datetime(s) -%}{%- if d -%}{%- set d = d | as_local -%}{{ gun[d.weekday()] }} {{ d.day }} {{ ay[d.month - 1] }}{%- else -%}-{%- endif -%}{%- endmacro -%}
-                          {%- macro kalan(n) -%}{%- if n is none -%}-{%- elif n | int == 0 -%}**bugün**{%- elif n | int == 1 -%}**yarın**{%- else -%}{{ n }} gün sonra{%- endif -%}{%- endmacro -%}
+                          {%- macro kalan(n) -%}{%- if n is none or n | int >= 9999 -%}-{%- elif n | int == 0 -%}**bugün**{%- elif n | int == 1 -%}**yarın**{%- else -%}{{ n }} gün sonra{%- endif -%}{%- endmacro -%}
                           {%- macro adlar(s) -%}{%- set ns = namespace(l=[]) -%}{%- for t in s.split(',') -%}{%- set t = t | trim | lower -%}{%- set ns.l = ns.l + [ad.get(t, t)] -%}{%- endfor -%}{{ ns.l | join(', ') }}{%- endmacro -%}
                           {%- set bugun = states(p ~ 'today') -%}
                           {%- set yarin = states(p ~ 'tomorrow') -%}
@@ -168,7 +168,7 @@ views:
                           | | Çöp | Tarih | Kalan |
                           |---|---|---|---|
                           {%- set rows = namespace(l=[]) %}
-                          {%- for k in ad %}{% set e = p ~ k %}{% if states(e) not in ['unknown', 'unavailable'] %}{% set rows.l = rows.l + [{'k': k, 'e': e, 'n': state_attr(e, 'days_until_collection_date')}] %}{% endif %}{% endfor %}
+                          {%- for k in ad %}{% set e = p ~ k %}{% if states(e) not in ['unknown', 'unavailable'] %}{% set rows.l = rows.l + [{'k': k, 'e': e, 'n': state_attr(e, 'days_until_collection_date') | int(9999)}] %}{% endif %}{% endfor %}
                           {%- for r in rows.l | sort(attribute='n') %}
                           | <ha-icon icon="{{ state_attr(r.e, 'icon') or 'mdi:trash-can' }}"></ha-icon> | {{ ad[r.k] }} | {{ tarih(states(r.e)) }} | {{ kalan(r.n) }} |
                           {%- endfor %}
