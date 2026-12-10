@@ -1,7 +1,7 @@
 # NSPanel in the salon (Blackymas NSPanel blueprint, /config/blueprints/automation/Blackymas/).
 # Moved from the UI (automations.yaml); the id is kept so the entity keeps its history. Edit here
 # and reload automations; the blueprint form in the UI is read-only for package automations.
-# One button page with six actions (Kaan uyku, Çalışma, Sync, Home/Away, Sercan tel., Melike tel.); the pages with the house's
+# Button page 1 has six actions (Kaan uyku, Çalışma, Sync, Home/Away, Sercan tel., Melike tel.), page 2 the room programs; the pages with the house's
 # entities (Giris, Odalar, 3. kat) were dropped on 2026-12-05. Home screen, climate and utilities stay.
 
 automation:
@@ -30,7 +30,7 @@ automation:
         button_page01_label: Eylemler
         entity01: switch.gungor_customizations_kaan_uyku   # program switch: on = it runs (3h run outside its timings)
         entity01_name: Kaan uyku
-        entity01_icon: mdi:baby-face-outline
+        entity01_icon: mdi:sleep
         entity01_icon_color: [0, 187, 250]
         entity02: button.gungor_customizations_evi_senkronla
         entity02_name: Sync
@@ -52,6 +52,33 @@ automation:
         entity06_name: Çalışma
         entity06_icon: mdi:laptop
         entity06_icon_color: [160, 100, 255]
+
+        # button page 2: the room programs (bedroom / livingroom classes), each its program switch
+        button_page02_label: Programlar
+        entity09: switch.gungor_customizations_kaan_uyku
+        entity09_name: Kaan uyku
+        entity09_icon: mdi:sleep
+        entity09_icon_color: [0, 187, 250]
+        entity10: switch.gungor_customizations_yatak_odasi
+        entity10_name: Yatak odası
+        entity10_icon: mdi:bed-king
+        entity10_icon_color: [255, 255, 255]
+        entity11: switch.gungor_customizations_misafir_odasi
+        entity11_name: Misafir odası
+        entity11_icon: mdi:bed
+        entity11_icon_color: [0, 120, 255]
+        entity12: switch.gungor_customizations_salon
+        entity12_name: Salon
+        entity12_icon: mdi:sofa
+        entity12_icon_color: [250, 150, 0]
+        entity13: switch.gungor_customizations_calisma_odasi
+        entity13_name: Çalışma
+        entity13_icon: mdi:laptop
+        entity13_icon_color: [160, 100, 255]
+        entity14: switch.gungor_customizations_banyo
+        entity14_name: Banyo
+        entity14_icon: mdi:shower
+        entity14_icon_color: [0, 200, 200]
 
         entity_page01_label: isinma
         entity_page02_label: elektrik
