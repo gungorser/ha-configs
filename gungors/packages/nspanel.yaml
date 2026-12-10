@@ -26,32 +26,47 @@ automation:
         right_button_entity: light.salon
         right_button_name: Avize
 
-        # one button page: the actions only (no entities of the house)
+        # button page 1: actions
         button_page01_label: Eylemler
-        entity01: switch.gungor_customizations_kaan_uyku   # program switch: on = it runs (3h run outside its timings)
-        entity01_name: Kaan uyku
-        entity01_icon: mdi:baby-face-outline
-        entity01_icon_color: [0, 187, 250]
-        entity02: button.gungor_customizations_evi_senkronla
-        entity02_name: Sync
-        entity02_icon: mdi:sync
-        entity02_icon_color: [0, 200, 0]
-        entity03: switch.gungor_customizations_tatil_modu   # on = away: the calendar is on hold
-        entity03_name: Home/Away
-        entity03_icon: mdi:home-export-outline
-        entity03_icon_color: [250, 150, 0]
-        entity04: script.sercan_telefon_bul
-        entity04_name: Sercan tel.
+        entity01: button.gungor_customizations_evi_senkronla
+        entity01_name: Sync
+        entity01_icon: mdi:sync
+        entity01_icon_color: [0, 200, 0]
+        entity02: switch.gungor_customizations_tatil_modu   # on = away: the calendar is on hold
+        entity02_name: Home/Away
+        entity02_icon: mdi:home-export-outline
+        entity02_icon_color: [250, 150, 0]
+        entity03: script.sercan_telefon_bul
+        entity03_name: Sercan tel.
+        entity03_icon: mdi:cellphone-sound
+        entity03_icon_color: [0, 120, 255]
+        entity04: script.melike_telefon_bul
+        entity04_name: Melike tel.
         entity04_icon: mdi:cellphone-sound
-        entity04_icon_color: [0, 120, 255]
-        entity05: script.melike_telefon_bul
-        entity05_name: Melike tel.
-        entity05_icon: mdi:cellphone-sound
-        entity05_icon_color: [255, 0, 255]
-        entity06: switch.gungor_customizations_calisma_odasi   # program switch: on = it runs
-        entity06_name: Çalışma
-        entity06_icon: mdi:laptop
-        entity06_icon_color: [160, 100, 255]
+        entity04_icon_color: [255, 0, 255]
+
+        # button page 2: the programs (switch on = it runs, 3h outside its timings; off = stops the manual run)
+        button_page02_label: Programlar
+        entity09: switch.gungor_customizations_salon
+        entity09_name: Salon
+        entity09_icon: mdi:sofa
+        entity09_icon_color: [255, 170, 60]
+        entity10: switch.gungor_customizations_yatak_odasi
+        entity10_name: Yatak odası
+        entity10_icon: mdi:bed
+        entity10_icon_color: [255, 255, 255]
+        entity11: switch.gungor_customizations_misafir_odasi
+        entity11_name: Misafir
+        entity11_icon: mdi:bed-double-outline
+        entity11_icon_color: [0, 120, 255]
+        entity12: switch.gungor_customizations_kaan_uyku
+        entity12_name: Kaan uyku
+        entity12_icon: mdi:sleep
+        entity12_icon_color: [0, 187, 250]
+        entity13: switch.gungor_customizations_calisma_odasi
+        entity13_name: Çalışma
+        entity13_icon: mdi:laptop
+        entity13_icon_color: [160, 100, 255]
 
         entity_page01_label: isinma
         entity_page02_label: elektrik
