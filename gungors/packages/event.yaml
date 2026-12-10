@@ -19,7 +19,7 @@ event:
   #   unclamped `on` and lifts the programs for a minute.
   # - climate: toggles off / heat presets (lights blink once: green on, blue off; red when a
   #   program keeps the heating on).
-  # - program: starts / stops a timeless program (two blinks).
+  # - program: the press is the program's switch: starts / stops it (two blinks).
   # - cover: single open, double close (physical: also with the window open), a press while it
   #   moves stops it; hold closes the whole floor with a backup scene, or restores it.
   # - A press a program changes (or an `off` it keeps on) blinks the lights red twice.
