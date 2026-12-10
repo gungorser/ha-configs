@@ -93,7 +93,7 @@ script:
             tag: telefon_caldir
 
   # --- NSPanel buttons ---------------------------------------------------------------------------
-  # Slots of the NSPanel button page 1 (nspanel.yaml). The timeless programs are the integration's own
+  # Slots of the NSPanel button page 1 (nspanel.yaml). The programs are the integration's own
   # switches (switch.gungor_customizations_*), Sync is the integration's own
   # button.gungor_customizations_evi_senkronla (every device to the on_sync of its top layer, the open
   # programs included), used on the panel as is.

@@ -28,7 +28,7 @@ automation:
 
         # one button page: the actions only (no entities of the house)
         button_page01_label: Eylemler
-        entity01: switch.panel_kaan_uyku   # template switch over select.gungor_customizations_kaan_uyku: on = manual (3h on demand)
+        entity01: switch.gungor_customizations_kaan_uyku   # program switch: on = it runs (3h run outside its timings)
         entity01_name: Kaan uyku
         entity01_icon: mdi:baby-face-outline
         entity01_icon_color: [0, 187, 250]
@@ -48,7 +48,7 @@ automation:
         entity05_name: Melike tel.
         entity05_icon: mdi:cellphone-sound
         entity05_icon_color: [255, 0, 255]
-        entity06: switch.panel_calisma_odasi   # template switch over select.gungor_customizations_calisma_odasi: on = manual
+        entity06: switch.gungor_customizations_calisma_odasi   # program switch: on = it runs
         entity06_name: Çalışma
         entity06_icon: mdi:laptop
         entity06_icon_color: [160, 100, 255]
