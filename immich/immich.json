@@ -31,6 +31,9 @@
     "videoConversion": { "concurrency": 1 },
     "metadataExtraction": { "concurrency": 1 }
   },
+  "machineLearning": {
+    "ocr": { "enabled": false }
+  },
   "ffmpeg": {
     "accel": "qsv",
     "accelDecode": true,
