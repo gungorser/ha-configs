@@ -9,6 +9,7 @@ dummy secrets, on the ESPHome version of the HA add-on.
 | `yemek-switchbutton.yaml` | ESP32, 3 keys + 3 relays; keys send events (`event.*_action`) | banyo_pushbutton |
 | `nspanel.yaml` | NSPanel `nspanelhome` (Blackymas remote package) | nspanel home |
 | `slimmelezer.yaml` | P1 reader (ESP8266) | slimmelezer |
+| `sicaklik-d1.yaml` | D1 mini (ESP8266), 4x DS18B20 on D2 (GPIO4) | sicaklik-d1 |
 
 ## Live target
 `/config/esphome`, the fixed folder of the ESPHome Device Builder add-on. It also holds

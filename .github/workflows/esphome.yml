@@ -19,7 +19,7 @@ jobs:
       - name: esphome config
         working-directory: esphome
         run: |
-          printf 'wifi_ssid: ci\nwifi_password: "ci-password"\nota_password: ci\n' > secrets.yaml
+          printf 'wifi_ssid: ci\nwifi_password: "ci-password"\nota_password: ci\nsicaklik_d1_api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="\n' > secrets.yaml
           for f in *.yaml; do
             [ "$f" = secrets.yaml ] && continue
             echo "::group::$f"; esphome config "$f" > /dev/null; echo "::endgroup::"
