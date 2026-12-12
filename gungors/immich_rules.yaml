@@ -87,7 +87,7 @@ rules:
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual, videos: true}
   face_kaan:
-    name: Kaan adayları
+    name: "Yüz: Kaan"
     description: Kaan olabilecek videolar ve fotoğraflar
     icon: mdi:face-recognition
     settings:
