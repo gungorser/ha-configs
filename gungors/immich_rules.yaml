@@ -1,8 +1,8 @@
 # Immich photo rules for the Foto view of the gungors dashboard (gungors-immich-card; gungors 4.1+).
-# One entry per rule; the card shows a tab per rule, steps through its photos and videos (previous /
+# One entry per rule; the card shows a tile per rule, steps through its photos and videos (previous /
 # next) and shows the rule's buttons below. Read when the Foto view loads, no reload needed.
 #
-#   name, icon   the tab
+#   name, alias  the rule's tile on the Foto page (alias: second line, default the rule id), icon
 #   photos       which photos the rule lists, newest first; exactly one of
 #                  tag: <Immich tag>     photos with that tag (every user's)
 #                  album: <album name>   the photos of that album
