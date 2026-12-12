@@ -26,6 +26,7 @@
 #                                trips: true           one list per gungors trip album
 #     people: true             the page shows the configured people as chips (several can be picked);
 #                              the picked names go with the button press (`assign_people`)
+#     scrubber: bar | strip    video position control: `bar` (default) or a row of frames (tap = jump)
 #     progress: {of: [tags]}   photos with any of these tags are the whole; null = none
 #     buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
 #                              confirm (asked first), action: what the button does to the shown photo
@@ -120,6 +121,7 @@ rules:
       photos: {tag: rule/recognize/candidate}
       progress: null
       people: true
+      scrubber: strip   # frame strip under the video; `bar` = the player's position bar again
       buttons:
         - id: accept
           text: Evet
