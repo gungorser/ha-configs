@@ -7,17 +7,17 @@
 #                  tag: <Immich tag>     photos with that tag (every user's)
 #                  album: <album name>   the photos of that album
 #                  trips: true           one list per gungors trip album
-#   actions      the buttons: id, name, icon, style (primary | danger | plain)
+#   actions      the buttons: id, name, icon, style (primary | success (green) | danger (red) | plain)
 #
 # In this version the buttons only say what they will do; they write nothing to Immich.
 rules:
-  face_noface:
-    name: Yüzsüz
-    description: Yüzü bulunamayan fotoğraflar; kalsın mı, silinsin mi
+  face:
+    name: Yüz
+    description: Yüzü bulunamayan fotoğraflar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
-    photos: {tag: rule/face/noface}
+    photos: {tag: rule/face/manual}   # the face rule tags a photo without a face rule/face/manual (with a face: rule/face/ok)
     actions:
-      - {id: keep, name: Kalsın, icon: mdi:check, style: primary}
+      - {id: keep, name: Sakla, icon: mdi:check, style: success}
       - {id: delete, name: Sil, icon: mdi:delete, style: danger}
   face_kaan:
     name: Kaan adayları
