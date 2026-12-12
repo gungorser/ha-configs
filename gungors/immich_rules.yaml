@@ -15,6 +15,8 @@
 #                            (a button without action is shown but disabled: not implemented yet)
 #                              remove_tag / add_tag: Immich tag swapped, trash: true: Immich trash
 #                              (restorable for 30 days)
+#   settings                 the rule's settings, asked in Configure > Services > Kural ayarları (one page per rule):
+#                            key: {name, description, default, selector} (HA field schema)
 #   run                      the rule itself: every image without a `found` or `missing` tag is
 #                            checked and gets one of them. It runs after an upload (Immich workflow)
 #                            and on the sync button (the whole library). check: face = Immich
