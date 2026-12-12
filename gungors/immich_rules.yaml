@@ -99,11 +99,19 @@ rules:
     icon: mdi:face-recognition
     settings:
       delete_mode: *delete_mode
-      scores:
-        name: Kişi skorları
-        description: Videoda yüz benzerliği kişi başına. max ve üstü kişinin albümüne girer, min ile max arası bu sayfaya düşer, min altı o kişi değil. Fotoğraflarda skor yok.
-        default: {}
-        selector: {object: {}}
+      people:
+        name: Kişiler
+        description: Tanınacak kişiler; satır ekleyip çıkarabilirsin. Kişi, Immich'te yüzü tanınan kişinin adı; albüm, fotoğraflarının toplanacağı albüm (boşsa kişi adı). Videoda benzerlik skoru max ve üstü kişinin albümüne girer, min ile max arası bu sayfaya düşer, min altı o kişi değil. Fotoğraflarda skor yok.
+        default: []
+        selector:
+          object:
+            multiple: true
+            label_field: name
+            fields:
+              name: {label: Kişi, required: true, selector: {text: {}}}
+              album: {label: Albüm, selector: {text: {}}}
+              min: {label: Min skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
+              max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
       recognize: {candidate: rule/recognize/candidate, done: rule/recognize/ok, manual: rule/face/manual}
     dashboard:
