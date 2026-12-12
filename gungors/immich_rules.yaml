@@ -27,7 +27,17 @@ rules:
     description: Yüzü bulunamayan fotoğraflar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
     title: Yüz bulunmayanlar
-    explanation: Bu fotoğrafta yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil Immich çöp kutusuna atar (30 gün geri alınabilir).
+    explanation: Bu fotoğrafta yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil, Kural ayarları'ndaki seçime göre fotoğrafı Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
+    settings:
+      delete_mode:
+        name: Silinen fotoğraflar nereye gitsin
+        description: Çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
+        default: trash
+        selector:
+          select:
+            options:
+              - {value: trash, label: Çöp kutusu (geri alınabilir)}
+              - {value: delete, label: Kalıcı silme (geri alınamaz)}
     photos: {tag: rule/face/manual}
     progress: {of: [rule/face/ok, rule/face/manual]}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual}
@@ -41,8 +51,8 @@ rules:
         text: Sil
         icon: mdi:delete
         style: danger
-        confirm: Fotoğraf Immich çöp kutusuna atılsın mı?
-        action: {trash: true}
+        confirm: Fotoğraf silinsin mi? (Kural ayarlarındaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)
+        action: {trash: delete_mode}
   face_kaan:
     name: Kaan adayları
     description: Kaan olabilecek videolar ve fotoğraflar
