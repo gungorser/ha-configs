@@ -13,6 +13,9 @@
 #                            and on the sync button (the whole library). check: face = Immich
 #                            found a face in the image. videos: true = scanned videos too, from the
 #                            gungors multi-frame scan record (faces > 0 -> found, 0 -> missing).
+#                            recognize: {candidate, done, manual} instead: videos inside a person's
+#                            score band and the images tagged `manual` get the `candidate` tag (the
+#                            page lists it); an answered one has `done`.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
 #     title                    heading of the page (default: name)
@@ -21,11 +24,15 @@
 #                                tag: <Immich tag>     photos with that tag (every user's own)
 #                                album: <album name>   the photos of that album
 #                                trips: true           one list per gungors trip album
+#     people: true             the page shows the configured people as chips (several can be picked);
+#                              the picked names go with the button press (`assign_people`)
 #     progress: {of: [tags]}   photos with any of these tags are the whole; null = none
 #     buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
 #                              confirm (asked first), action: what the button does to the shown photo
 #                              (a button without action is shown but disabled: not implemented yet)
-#                                remove_tag / add_tag: Immich tag swapped
+#                                remove_tag / add_tag: Immich tag (or a list of tags) swapped
+#                                assign_people: true: the photo goes into the album of each person
+#                                  picked on the page (see `people`; albums from the config `people`)
 #                                trash: true | <setting>: the Immich trash, or the rule setting that
 #                                  chooses `trash` (restorable) or `delete` (for good)
 defaults:
@@ -48,14 +55,14 @@ defaults:
         action: {trash: delete_mode}
 rules:
   face:
-    name: Yüz
+    name: Yüz bulma
     description: Yüzü bulunamayan fotoğraf ve videolar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
     dashboard:
       title: Yüz bulunmayanlar
       explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Sakla olduğu gibi bırakır ve listeden çıkarır; Sil, ayardaki seçime göre Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
     settings:
-      delete_mode:
+      delete_mode: &delete_mode
         name: Silinen fotoğraflar nereye gitsin
         description: Çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
         default: trash
@@ -86,28 +93,40 @@ rules:
         default: 10
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual, videos: true}
-  face_kaan:
-    name: "Yüz: Kaan"
-    description: Kaan olabilecek videolar ve fotoğraflar
+  recognize:
+    name: Yüz tanıma
+    description: Kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç
     icon: mdi:face-recognition
     settings:
-      video_match:
-        name: Kişi eşleşme skoru
-        description: Bu skor ve üstü videoyu kişinin albümüne alır.
-        default: 0.5
-        selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
-      video_maybe:
-        name: Aday skoru
-        description: Eşleşme ile bu skor arası aday albüme gider; 0 kapatır.
-        default: 0
-        selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
+      delete_mode: *delete_mode
+      scores:
+        name: Kişi skorları
+        description: Videoda yüz benzerliği kişi başına. max ve üstü kişinin albümüne girer, min ile max arası bu sayfaya düşer, min altı o kişi değil. Fotoğraflarda skor yok.
+        default: {}
+        selector: {object: {}}
+    run:
+      recognize: {candidate: rule/recognize/candidate, done: rule/recognize/ok, manual: rule/face/manual}
     dashboard:
-      explanation: Bu fotoğraf ya da videoda Kaan olabilir.
-      photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
+      title: Yüz tanıma
+      explanation: Fotoğrafta ya da videoda olan kişileri seç. Evet seçilenleri kişi albümlerine ekler (hiçbiri seçili değilse sadece listeden çıkarır); Hayır fotoğrafı siler (ayardaki seçime göre çöp kutusu ya da kalıcı).
+      photos: {tag: rule/recognize/candidate}
       progress: null
+      people: true
       buttons:
-        - {id: kaan, text: Kaan, icon: mdi:account-check, style: success}
-        - {id: skip, text: Kaan değil, icon: mdi:account-cancel}
+        - id: accept
+          text: Evet
+          icon: mdi:check
+          style: success
+          action:
+            assign_people: true
+            remove_tag: [rule/recognize/candidate, rule/face/manual]
+            add_tag: [rule/recognize/ok, rule/face/ok]
+        - id: reject
+          text: Hayır
+          icon: mdi:delete
+          style: danger
+          confirm: Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)
+          action: {trash: delete_mode}
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
