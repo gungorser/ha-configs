@@ -9,12 +9,12 @@
 #   name, description, icon  the rule's tile on the Foto page (the name gets the photo count)
 #   settings                 key: {name, description, default, selector, on_save} (HA field schema)
 #   run                      the rule itself: every image without a `found` or `missing` tag is
-#                            checked and gets one of them. It runs after an upload (Immich workflow)
+#                            checked and gets one of them (`kept`: a `missing` one the user kept, never checked again). It runs after an upload (Immich workflow)
 #                            and on the sync button (the whole library). check: face = Immich
 #                            found a face in the image. videos: true = scanned videos too, from the
 #                            gungors multi-frame scan record (faces > 0 -> found, 0 -> missing).
 #                            recognize: {candidate, done, manual} instead: videos inside a person's
-#                            score band and the images tagged `manual` get the `candidate` tag (the
+#                            score band and the images the user kept in the face rule (`manual_ok`) get the `candidate` tag (the
 #                            page lists it); an answered one has `done`.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
@@ -41,13 +41,13 @@ defaults:
     title: "{name}"
     explanation: Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır; Sil, ayardaki seçime göre fotoğrafı Immich çöp kutusuna atar ya da kalıcı siler.
     photos: {tag: "rule/{rule}/manual"}
-    progress: {of: ["rule/{rule}/ok", "rule/{rule}/manual"]}
+    progress: {of: ["rule/{rule}/ok", "rule/{rule}/manual", "rule/{rule}/manual_ok"]}
     buttons:
       - id: keep
         text: Sakla
         icon: mdi:check
         style: success
-        action: {remove_tag: "rule/{rule}/manual", add_tag: "rule/{rule}/ok"}
+        action: {remove_tag: "rule/{rule}/manual", add_tag: "rule/{rule}/manual_ok"}
       - id: delete
         text: Sil
         icon: mdi:delete
@@ -93,7 +93,7 @@ rules:
         description: Bir videodan alınacak en çok kare.
         default: 10
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
-    run: {check: face, found: rule/face/ok, missing: rule/face/manual, videos: true}
+    run: {check: face, found: rule/face/ok, missing: rule/face/manual, kept: rule/face/manual_ok, videos: true}
   recognize:
     name: Yüz tanıma
     description: Kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç
@@ -114,7 +114,7 @@ rules:
               min: {label: Min skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
-      recognize: {candidate: rule/recognize/candidate, done: rule/recognize/ok, manual: rule/face/manual}
+      recognize: {candidate: rule/recognize/candidate, done: rule/recognize/ok, manual: rule/face/manual_ok}
     dashboard:
       title: Yüz tanıma
       explanation: Fotoğrafta ya da videoda olan kişileri seç. Evet seçilenleri kişi albümlerine ekler (hiçbiri seçili değilse sadece listeden çıkarır); Hayır fotoğrafı siler (ayardaki seçime göre çöp kutusu ya da kalıcı).
@@ -129,8 +129,8 @@ rules:
           style: success
           action:
             assign_people: true
-            remove_tag: [rule/recognize/candidate, rule/face/manual]
-            add_tag: [rule/recognize/ok, rule/face/ok]
+            remove_tag: rule/recognize/candidate
+            add_tag: rule/recognize/ok
         - id: reject
           text: Hayır
           icon: mdi:delete
