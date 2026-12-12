@@ -44,6 +44,31 @@ rules:
         on_save: detect_faces
         default: false
         selector: {boolean: {}}
+      video_ml_url:
+        name: Videolarda yüz arama adresi
+        description: Immich makine öğrenmesi adresi. Boş = video taraması kapalı.
+        default: ""
+        selector: {text: {}}
+      video_every:
+        name: Videoda kare sıklığı (saniye)
+        description: Kaç saniyede bir kare alınsın. Düşürmek yavaşlatır; sadece taranmamış videolarda geçerli.
+        default: 3
+        selector: {number: {min: 0.5, max: 30, step: 0.5, mode: box}}
+      video_frames:
+        name: Videodan en çok kaç kare
+        description: Bir videodan alınacak en çok kare.
+        default: 10
+        selector: {number: {min: 1, max: 60, step: 1, mode: box}}
+      video_match:
+        name: Kişi eşleşme skoru
+        description: Bu skor ve üstü videoyu kişinin albümüne alır.
+        default: 0.5
+        selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
+      video_maybe:
+        name: Aday skoru
+        description: Eşleşme ile bu skor arası aday albüme gider; 0 kapatır.
+        default: 0
+        selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
     photos: {tag: rule/face/manual}
     progress: {of: [rule/face/ok, rule/face/manual]}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual}
