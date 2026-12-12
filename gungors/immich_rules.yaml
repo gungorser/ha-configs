@@ -1,0 +1,36 @@
+# Immich photo rules for the Foto view of the gungors dashboard (gungors-immich-card; gungors 4.1+).
+# One entry per rule; the card shows a tab per rule, steps through its photos and videos (previous /
+# next) and shows the rule's buttons below. Read when the Foto view loads, no reload needed.
+#
+#   name, icon   the tab
+#   photos       which photos the rule lists, newest first; exactly one of
+#                  tag: <Immich tag>     photos with that tag (every user's)
+#                  album: <album name>   the photos of that album
+#                  trips: true           one list per gungors trip album
+#   actions      the buttons: id, name, icon, style (primary | danger | plain)
+#
+# In this version the buttons only say what they will do; they write nothing to Immich.
+rules:
+  face_noface:
+    name: Yüzsüz
+    icon: mdi:emoticon-neutral-outline
+    photos: {tag: rule/face/noface}
+    actions:
+      - {id: keep, name: Kalsın, icon: mdi:check, style: primary}
+      - {id: delete, name: Sil, icon: mdi:delete, style: danger}
+  face_kaan:
+    name: Kaan adayları
+    icon: mdi:face-recognition
+    photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
+    actions:
+      - {id: kaan, name: Kaan, icon: mdi:account-check, style: primary}
+      - {id: not_kaan, name: Kaan değil, icon: mdi:account-cancel}
+      - {id: skip, name: Atla, icon: mdi:skip-next}
+  trip:
+    name: Gezi
+    icon: mdi:airplane
+    photos: {trips: true}
+    actions:
+      - {id: keep, name: Gezide kalsın, icon: mdi:check, style: primary}
+      - {id: move, name: Başka gezi, icon: mdi:swap-horizontal}
+      - {id: remove, name: Geziden çıkar, icon: mdi:close, style: danger}
