@@ -116,14 +116,24 @@ views:
         entity: camera.doorbell
         camera_view: live
         show_state: false
-  # Immich photo browser: rule tabs, a list per rule, previous / next, the rule's buttons (read-only
-  # for now). Rules and buttons are defined in gungors (immich_ui.py), the card is shared by all rules.
+  # Immich photo rules: Foto lists a tile per rule (name + alias), a tile opens the rule's own page
+  # (subview, back arrow to Foto) with the photo browser. Rules, lists and buttons: immich_rules.yaml.
   - title: Foto
     path: foto
     icon: mdi:image-multiple
     type: panel
     cards:
       - type: custom:gungors-immich-card
+        page: rules
+        rule_path: /gungors-dashboard/foto-kural
+  - title: Foto kuralı
+    path: foto-kural
+    subview: true
+    back_path: /gungors-dashboard/foto
+    type: panel
+    cards:
+      - type: custom:gungors-immich-card
+        page: rule
   - title: Program
     path: program
     icon: mdi:calendar-clock
