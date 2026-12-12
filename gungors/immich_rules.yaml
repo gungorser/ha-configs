@@ -17,6 +17,7 @@
 #                              (restorable for 30 days)
 #   settings                 the rule's settings, asked in Configure > Services > Kural ayarları (one page per rule):
 #                            key: {name, description, default, selector} (HA field schema)
+#   ui                       false = no tile or page on the Foto tab (settings and run only)
 #   run                      the rule itself: every image without a `found` or `missing` tag is
 #                            checked and gets one of them. It runs after an upload (Immich workflow)
 #                            and on the sync button (the whole library). check: face = Immich
@@ -97,10 +98,15 @@ rules:
       - {id: skip, text: Kaan değil, icon: mdi:account-cancel}
   trip:
     name: Gezi
-    description: Gezi albümlerindeki fotoğrafları gözden geçir
-    icon: mdi:airplane
-    explanation: Bu fotoğraf bu gezinin albümünde.
-    photos: {trips: true}
-    buttons:
-      - {id: keep, text: Gezide kalsın, icon: mdi:check, style: success}
-      - {id: remove, text: Geziden çıkar, icon: mdi:close, style: danger}
+    description: Tatil ve gezi albümleri
+    ui: false   # settings only: no tile or page on the Foto tab
+    settings:
+      distance_km:
+        name: Gezi için evden uzaklık
+        description: Evden bu kadar uzakta çekilen ilk fotoğraf bir tatil başlatır, evde çekilen ilk fotoğraf bitirir. Her tatil için ayrı bir albüm açılır (ör. antalya_2025).
+        default: 50
+        selector: {number: {min: 0, max: 10000, step: 1, unit_of_measurement: km, mode: box}}
+      advanced:
+        name: Gezi gelişmiş ayarları
+        description: "İsteğe bağlı. min_days: bir ülkedeki en kısa tatil (ör. netherlands: 2); detail: hangi ülkede il ya da şehir adı kullanılsın; names: ülke adlarının albümdeki yazımı."
+        selector: {object: {}}
