@@ -1,39 +1,61 @@
-# Immich photo rules for the Foto view of the gungors dashboard (gungors-immich-card; gungors 4.1+).
-# One entry per rule; the card shows a tile per rule, steps through its photos and videos (previous /
-# next) and shows the rule's buttons below. Read when the Foto view loads, no reload needed.
+# Immich rules for the Foto view of the gungors dashboard (gungors-immich-card; gungors 4.3+).
+# One entry per rule. A rule is a page that steps through photos and videos (previous / next) with
+# buttons below, and optionally a check that tags new photos itself. Read on every load, no reload.
 #
-#   name, description, icon  the rule's tile on the Foto page (name with the photo count, description below)
-#   photos       which photos the rule lists, newest first; exactly one of
-#                  tag: <Immich tag>     photos with that tag (every user's)
-#                  album: <album name>   the photos of that album
-#                  trips: true           one list per gungors trip album
-#   actions      the buttons: id, name, icon, style (primary | success (green) | danger (red) | plain)
-#
-# In this version the buttons only say what they will do; they write nothing to Immich.
+#   name, description, icon  the rule's tile on the Foto page (the name gets the photo count)
+#   title                    heading of the rule's page, with the progress "(listed/of)" (default name)
+#   explanation              text between the photo and the buttons: what the user is deciding
+#   photos                   which photos the page lists, newest first; exactly one of
+#                              tag: <Immich tag>     photos with that tag (every user's own)
+#                              album: <album name>   the photos of that album
+#                              trips: true           one list per gungors trip album
+#   progress: {of: [tags]}   photos with any of these tags are the whole ("155" in "(24/155)")
+#   buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
+#                            confirm (asked first), action: what the button does to the shown photo
+#                            (a button without action is shown but disabled: not implemented yet)
+#                              remove_tag / add_tag: Immich tag swapped, trash: true: Immich trash
+#                              (restorable for 30 days)
+#   run                      the rule itself: every image without a `found` or `missing` tag is
+#                            checked and gets one of them. It runs after an upload (Immich workflow)
+#                            and on the sync button (the whole library). check: face = Immich
+#                            found a face in the image.
 rules:
   face:
     name: Yüz
     description: Yüzü bulunamayan fotoğraflar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
-    photos: {tag: rule/face/manual}   # the face rule tags a photo without a face rule/face/manual (with a face: rule/face/ok)
-    actions:
-      - {id: keep, name: Sakla, icon: mdi:check, style: success}
-      - {id: delete, name: Sil, icon: mdi:delete, style: danger}
+    title: Yüz bulunmayanlar
+    explanation: Bu fotoğrafta yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil Immich çöp kutusuna atar (30 gün geri alınabilir).
+    photos: {tag: rule/face/manual}
+    progress: {of: [rule/face/ok, rule/face/manual]}
+    run: {check: face, found: rule/face/ok, missing: rule/face/manual}
+    buttons:
+      - id: keep
+        text: Sakla
+        icon: mdi:check
+        style: success
+        action: {remove_tag: rule/face/manual, add_tag: rule/face/ok}
+      - id: delete
+        text: Sil
+        icon: mdi:delete
+        style: danger
+        confirm: Fotoğraf Immich çöp kutusuna atılsın mı?
+        action: {trash: true}
   face_kaan:
     name: Kaan adayları
     description: Kaan olabilecek videolar ve fotoğraflar
     icon: mdi:face-recognition
+    explanation: Bu fotoğraf ya da videoda Kaan olabilir.
     photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
-    actions:
-      - {id: kaan, name: Kaan, icon: mdi:account-check, style: primary}
-      - {id: not_kaan, name: Kaan değil, icon: mdi:account-cancel}
-      - {id: skip, name: Atla, icon: mdi:skip-next}
+    buttons:
+      - {id: kaan, text: Kaan, icon: mdi:account-check, style: success}
+      - {id: skip, text: Kaan değil, icon: mdi:account-cancel}
   trip:
     name: Gezi
     description: Gezi albümlerindeki fotoğrafları gözden geçir
     icon: mdi:airplane
+    explanation: Bu fotoğraf bu gezinin albümünde.
     photos: {trips: true}
-    actions:
-      - {id: keep, name: Gezide kalsın, icon: mdi:check, style: primary}
-      - {id: move, name: Başka gezi, icon: mdi:swap-horizontal}
-      - {id: remove, name: Geziden çıkar, icon: mdi:close, style: danger}
+    buttons:
+      - {id: keep, text: Gezide kalsın, icon: mdi:check, style: success}
+      - {id: remove, text: Geziden çıkar, icon: mdi:close, style: danger}
