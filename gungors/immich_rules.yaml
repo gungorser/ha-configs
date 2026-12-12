@@ -20,14 +20,15 @@
 #   run                      the rule itself: every image without a `found` or `missing` tag is
 #                            checked and gets one of them. It runs after an upload (Immich workflow)
 #                            and on the sync button (the whole library). check: face = Immich
-#                            found a face in the image.
+#                            found a face in the image. videos: true = scanned videos too, from the
+#                            gungors multi-frame scan record (faces > 0 -> found, 0 -> missing).
 rules:
   face:
     name: Yüz
     description: Yüzü bulunamayan fotoğraflar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
     title: Yüz bulunmayanlar
-    explanation: Bu fotoğrafta yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil, Kural ayarları'ndaki seçime göre fotoğrafı Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
+    explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil, Kural ayarları'ndaki seçime göre fotoğrafı Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
     settings:
       delete_mode:
         name: Silinen fotoğraflar nereye gitsin
@@ -71,7 +72,7 @@ rules:
         selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
     photos: {tag: rule/face/manual}
     progress: {of: [rule/face/ok, rule/face/manual]}
-    run: {check: face, found: rule/face/ok, missing: rule/face/manual}
+    run: {check: face, found: rule/face/ok, missing: rule/face/manual, videos: true}
     buttons:
       - id: keep
         text: Sakla
