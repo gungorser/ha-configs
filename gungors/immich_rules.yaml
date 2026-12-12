@@ -38,6 +38,12 @@ rules:
             options:
               - {value: trash, label: Çöp kutusu (geri alınabilir)}
               - {value: delete, label: Kalıcı silme (geri alınamaz)}
+      detect_faces:
+        name: Immich yüz algılamayı başlat
+        description: Kaydedince Immich'te Face Detection işi "Missing" modunda başlar (sadece henüz taranmamış fotoğraflar). Bittikten sonra Sync'e bas; yüz kuralı manual etiketlileri yeniden kontrol eder.
+        on_save: detect_faces
+        default: false
+        selector: {boolean: {}}
     photos: {tag: rule/face/manual}
     progress: {of: [rule/face/ok, rule/face/manual]}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual}
