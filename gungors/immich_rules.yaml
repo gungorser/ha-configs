@@ -2,7 +2,7 @@
 # One entry per rule; the card shows a tile per rule, steps through its photos and videos (previous /
 # next) and shows the rule's buttons below. Read when the Foto view loads, no reload needed.
 #
-#   name, alias  the rule's tile on the Foto page (alias: second line, default the rule id), icon
+#   name, description, icon  the rule's tile on the Foto page (name with the photo count, description below)
 #   photos       which photos the rule lists, newest first; exactly one of
 #                  tag: <Immich tag>     photos with that tag (every user's)
 #                  album: <album name>   the photos of that album
@@ -13,6 +13,7 @@
 rules:
   face_noface:
     name: Yüzsüz
+    description: Yüzü bulunamayan fotoğraflar; kalsın mı, silinsin mi
     icon: mdi:emoticon-neutral-outline
     photos: {tag: rule/face/noface}
     actions:
@@ -20,6 +21,7 @@ rules:
       - {id: delete, name: Sil, icon: mdi:delete, style: danger}
   face_kaan:
     name: Kaan adayları
+    description: Kaan olabilecek videolar ve fotoğraflar
     icon: mdi:face-recognition
     photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
     actions:
@@ -28,6 +30,7 @@ rules:
       - {id: skip, name: Atla, icon: mdi:skip-next}
   trip:
     name: Gezi
+    description: Gezi albümlerindeki fotoğrafları gözden geçir
     icon: mdi:airplane
     photos: {trips: true}
     actions:
