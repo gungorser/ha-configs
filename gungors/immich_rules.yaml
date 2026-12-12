@@ -1,35 +1,59 @@
-# Immich rules for the Foto view of the gungors dashboard (gungors-immich-card; gungors 4.3+).
-# One entry per rule. A rule is a page that steps through photos and videos (previous / next) with
-# buttons below, and optionally a check that tags new photos itself. Read on every load, no reload.
+# Immich rules (gungors 4.9+). One entry per rule under `rules:`; every rule derives from the common
+# `defaults:` and writes only what differs. A rule has settings (Configure > Services > Immich, one
+# section per rule under Users), optionally a `run` (the check that tags photos itself) and a dashboard
+# (its page on the Foto tab of the gungors dashboard, gungors-immich-card). Read on every load.
 #
+#   defaults                 the common base. Keys of a rule win; `dashboard` is merged key by key and
+#                            `settings` setting by setting. In the strings of `defaults` {rule} is
+#                            the rule's id and {name} its name.
 #   name, description, icon  the rule's tile on the Foto page (the name gets the photo count)
-#   title                    heading of the rule's page, with the progress "(listed/of)" (default name)
-#   explanation              text between the photo and the buttons: what the user is deciding
-#   photos                   which photos the page lists, newest first; exactly one of
-#                              tag: <Immich tag>     photos with that tag (every user's own)
-#                              album: <album name>   the photos of that album
-#                              trips: true           one list per gungors trip album
-#   progress: {of: [tags]}   photos with any of these tags are the whole ("155" in "(24/155)")
-#   buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
-#                            confirm (asked first), action: what the button does to the shown photo
-#                            (a button without action is shown but disabled: not implemented yet)
-#                              remove_tag / add_tag: Immich tag swapped, trash: true: Immich trash
-#                              (restorable for 30 days)
-#   settings                 the rule's settings, asked in Configure > Services > Kural ayarları (one page per rule):
-#                            key: {name, description, default, selector} (HA field schema)
-#   ui                       false = no tile or page on the Foto tab (settings and run only)
+#   settings                 key: {name, description, default, selector, on_save} (HA field schema)
 #   run                      the rule itself: every image without a `found` or `missing` tag is
 #                            checked and gets one of them. It runs after an upload (Immich workflow)
 #                            and on the sync button (the whole library). check: face = Immich
 #                            found a face in the image. videos: true = scanned videos too, from the
 #                            gungors multi-frame scan record (faces > 0 -> found, 0 -> missing).
+#   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
+#                            or page on the Foto tab. Keys:
+#     title                    heading of the page (default: name)
+#     explanation              text between the photo and the buttons: what the user is deciding
+#     photos                   which photos the page lists, newest first; exactly one of
+#                                tag: <Immich tag>     photos with that tag (every user's own)
+#                                album: <album name>   the photos of that album
+#                                trips: true           one list per gungors trip album
+#     progress: {of: [tags]}   photos with any of these tags are the whole; null = none
+#     buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
+#                              confirm (asked first), action: what the button does to the shown photo
+#                              (a button without action is shown but disabled: not implemented yet)
+#                                remove_tag / add_tag: Immich tag swapped
+#                                trash: true | <setting>: the Immich trash, or the rule setting that
+#                                  chooses `trash` (restorable) or `delete` (for good)
+defaults:
+  dashboard:
+    title: "{name}"
+    explanation: Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır; Sil, ayardaki seçime göre fotoğrafı Immich çöp kutusuna atar ya da kalıcı siler.
+    photos: {tag: "rule/{rule}/manual"}
+    progress: {of: ["rule/{rule}/ok", "rule/{rule}/manual"]}
+    buttons:
+      - id: keep
+        text: Sakla
+        icon: mdi:check
+        style: success
+        action: {remove_tag: "rule/{rule}/manual", add_tag: "rule/{rule}/ok"}
+      - id: delete
+        text: Sil
+        icon: mdi:delete
+        style: danger
+        confirm: Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)
+        action: {trash: delete_mode}
 rules:
   face:
     name: Yüz
-    description: Yüzü bulunamayan fotoğraflar; sakla ya da sil
+    description: Yüzü bulunamayan fotoğraf ve videolar; sakla ya da sil
     icon: mdi:emoticon-neutral-outline
-    title: Yüz bulunmayanlar
-    explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Sakla fotoğrafı olduğu gibi bırakır ve listeden çıkarır, Sil, Kural ayarları'ndaki seçime göre fotoğrafı Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
+    dashboard:
+      title: Yüz bulunmayanlar
+      explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Sakla olduğu gibi bırakır ve listeden çıkarır; Sil, ayardaki seçime göre Immich çöp kutusuna atar (30 gün geri alınabilir, varsayılan) ya da kalıcı olarak siler.
     settings:
       delete_mode:
         name: Silinen fotoğraflar nereye gitsin
@@ -61,26 +85,11 @@ rules:
         description: Bir videodan alınacak en çok kare.
         default: 10
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
-    photos: {tag: rule/face/manual}
-    progress: {of: [rule/face/ok, rule/face/manual]}
     run: {check: face, found: rule/face/ok, missing: rule/face/manual, videos: true}
-    buttons:
-      - id: keep
-        text: Sakla
-        icon: mdi:check
-        style: success
-        action: {remove_tag: rule/face/manual, add_tag: rule/face/ok}
-      - id: delete
-        text: Sil
-        icon: mdi:delete
-        style: danger
-        confirm: Fotoğraf silinsin mi? (Kural ayarlarındaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)
-        action: {trash: delete_mode}
   face_kaan:
     name: Kaan adayları
     description: Kaan olabilecek videolar ve fotoğraflar
     icon: mdi:face-recognition
-    explanation: Bu fotoğraf ya da videoda Kaan olabilir.
     settings:
       video_match:
         name: Kişi eşleşme skoru
@@ -92,14 +101,17 @@ rules:
         description: Eşleşme ile bu skor arası aday albüme gider; 0 kapatır.
         default: 0
         selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}
-    photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
-    buttons:
-      - {id: kaan, text: Kaan, icon: mdi:account-check, style: success}
-      - {id: skip, text: Kaan değil, icon: mdi:account-cancel}
+    dashboard:
+      explanation: Bu fotoğraf ya da videoda Kaan olabilir.
+      photos: {album: Kaan_aday}   # until gungors tags candidates rule/face/kaan
+      progress: null
+      buttons:
+        - {id: kaan, text: Kaan, icon: mdi:account-check, style: success}
+        - {id: skip, text: Kaan değil, icon: mdi:account-cancel}
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
-    ui: false   # settings only: no tile or page on the Foto tab
+    icon: mdi:airplane
     settings:
       distance_km:
         name: Gezi için evden uzaklık
@@ -110,3 +122,4 @@ rules:
         name: Gezi gelişmiş ayarları
         description: "İsteğe bağlı. min_days: bir ülkedeki en kısa tatil (ör. netherlands: 2); detail: hangi ülkede il ya da şehir adı kullanılsın; names: ülke adlarının albümdeki yazımı."
         selector: {object: {}}
+    dashboard: null   # settings only: no tile or page on the Foto tab
