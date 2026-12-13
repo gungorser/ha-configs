@@ -13,8 +13,11 @@
 #                            and on the sync button (the whole library). check: face = Immich
 #                            found a face in the image. videos: true = scanned videos too, from the
 #                            gungors multi-frame scan record (faces > 0 -> found, 0 -> missing).
+#                            missing + answered: [tags] instead: no tag for a face (Immich's own data
+#                            shows it), `missing` = none found (waits for the user), `answered` = the
+#                            user's final answers (ok / nok), never checked again.
 #                            recognize: {candidate, done, manual} instead: videos inside a person's
-#                            score band and the images the user kept in the face rule (`manual_ok`) get the `candidate` tag (the
+#                            score band and the images the user answered `ok` (a face) in the face rule get the `candidate` tag (the
 #                            page lists it); an answered one has `done`.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
@@ -23,20 +26,16 @@
 #     photos                   which photos the page lists, newest first; exactly one of
 #                                tag: <Immich tag>     photos with that tag (every user's own)
 #                                album: <album name>   the photos of that album
-#                                store: {name, is}     the assets whose record in a gungors store
-#                                  (`run: store:`) has that state
 #                                trips: true           one list per gungors trip album
 #     people: true             the page shows the configured people as chips (several can be picked);
 #                              the picked names go with the button press (`assign_people`)
 #     scrubber: bar | strip    video position control: `bar` (default) or a row of frames (tap = jump)
 #     delete                   {confirm}: the delete icon at the top right of every page (trash or for
 #                              good by the rule's `delete_mode` setting); null = none
-#     progress: {store: S}     every record of store S is the whole (or `{of: [tags]}` below)
 #     progress: {of: [tags]}   photos with any of these tags are the whole; null = none
 #     buttons                  id, text, icon, style (primary | success (green) | danger (red) | plain),
 #                              confirm (asked first), action: what the button does to the shown photo
 #                              (a button without action is shown but disabled: not implemented yet)
-#                                set: {store, to}: the asset's record in a gungors store gets a state
 #                                remove_tag / add_tag: Immich tag (or a list of tags) swapped
 #                                assign_people: true: the photo goes into the album of each person
 #                                  picked on the page (see `people`; albums from the config `people`)
@@ -46,8 +45,8 @@ defaults:
   dashboard:
     title: "{name}"
     explanation: ""
-    photos: {store: {name: faces, is: manual}}
-    progress: {store: faces}
+    photos: {tag: "rule/{rule}/manual"}
+    progress: {of: ["rule/{rule}/ok", "rule/{rule}/nok", "rule/{rule}/manual"]}
     # every page has a delete icon at the top right: the rule's `delete_mode` setting decides trash
     # (restorable) or delete (for good); `delete: null` = none
     delete: {confirm: Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)}
@@ -59,19 +58,17 @@ rules:
     dashboard:
       title: Yüz bulunmayanlar
       explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Yüz varsa Evet (Yüz tanıma'ya geçer), yoksa Hayır. Silmek için sağ üstteki çöp simgesi.
-      photos: {store: {name: faces, is: manual}}
-      progress: {store: faces}
       buttons:
         - id: has_face
           text: Evet
           icon: mdi:check
           style: success
-          action: {set: {store: faces, to: face}}
+          action: {remove_tag: rule/face/manual, add_tag: rule/face/ok}
         - id: no_face
           text: Hayır
           icon: mdi:close
           style: plain
-          action: {set: {store: faces, to: noface}}
+          action: {remove_tag: rule/face/manual, add_tag: rule/face/nok}
     settings:
       delete_mode: &delete_mode
         name: Silinen fotoğraflar nereye gitsin
@@ -103,7 +100,7 @@ rules:
         description: Bir videodan alınacak en çok kare.
         default: 10
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
-    run: {check: face, store: faces, videos: true}
+    run: {check: face, missing: rule/face/manual, answered: [rule/face/ok, rule/face/nok], videos: true}
   face_recognition:
     name: Yüz tanıma
     description: Kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç
@@ -127,7 +124,7 @@ rules:
       recognize:
         candidate: rule/face_recognition/candidate
         done: rule/face_recognition/done
-        source: {store: faces, is: face}
+        manual: rule/face/ok
         person_tag: rule/face_recognition/
     dashboard:
       title: Yüz tanıma
