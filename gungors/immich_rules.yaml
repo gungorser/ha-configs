@@ -81,7 +81,7 @@ rules:
               - {value: delete, label: Kalıcı silme (geri alınamaz)}
       detect_faces:
         name: Immich yüz algılamayı başlat
-        description: Kaydedince Immich'te Face Detection işi "Missing" modunda başlar (sadece henüz taranmamış fotoğraflar). Bittikten sonra Sync'e bas; yüz kuralı manual etiketlileri yeniden kontrol eder.
+        description: Kaydedince Immich'te Face Detection işi "Missing" modunda başlar (sadece henüz taranmamış fotoğraflar). Sync de bunu başlatır ve videoları kendi yöntemimizle (kare kare yüz arama) tarar; ikisi bitince yüz kuralı çalışır.
         on_save: detect_faces
         default: false
         selector: {boolean: {}}
