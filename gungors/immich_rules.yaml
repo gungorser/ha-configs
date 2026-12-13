@@ -152,12 +152,3 @@ sources:
         name: Her gün şu saatten sonra çek
         default: "18:00"
         selector: {time: {}}
-
-# One-time tag root moves (remove once they ran). `none` is a keyword, not a person: it stays out of by_person.
-move_tags:
-  - from: rule/face/
-    to: rule/face/by_person/
-    skip: [rule/face/none, rule/face/ok, rule/face/nok, rule/face/manual]
-  - from: rule/trip/
-    to: rule/trip/by_name/
-    skip: [rule/trip/by_date/, rule/trip/by_loc/]
