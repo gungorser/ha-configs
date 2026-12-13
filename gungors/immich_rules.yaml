@@ -61,7 +61,7 @@ rules:
     settings:
       delete_mode:
         name: Silinen fotoğraflar nereye gitsin
-        description: Çöp simgesine basılınca fotoğraf: çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
+        description: "Çöp simgesine basılınca fotoğraf: çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz."
         default: trash
         selector:
           select:
