@@ -123,7 +123,7 @@ rules:
     run:
       recognize:
         candidate: rule/face_recognition/candidate
-        done: rule/face_recognition/ok
+        done: rule/face_recognition/done
         manual: rule/face/ok
         person_tag: rule/face_recognition/
     dashboard:
@@ -142,7 +142,7 @@ rules:
           action:
             assign_people: {tag_prefix: rule/face_recognition/}
             remove_tag: rule/face_recognition/candidate
-            add_tag: rule/face_recognition/ok
+            add_tag: rule/face_recognition/done
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
