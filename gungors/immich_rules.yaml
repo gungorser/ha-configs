@@ -16,7 +16,9 @@
 #                            missing + answered: [tags] instead: no tag for a face (Immich's own data
 #                            shows it), `missing` = none found (waits for the user), `answered` = the
 #                            user's final answers (ok / nok), never checked again.
-#                            recognize: {candidate, done, manual} instead: videos inside a person's
+#                            recognize: {candidate, done, manual, faceless, legacy_nok, none} instead
+#                            (faceless: true = also images Immich found no face in and scanned videos
+#                            without one; no name picked on the page = tag `none`): videos inside a person's
 #                            score band and the images the user answered `ok` (a face) in the face rule get the `candidate` tag (the
 #                            page lists it); an answered one has `done`.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
@@ -52,25 +54,11 @@ defaults:
     delete: {confirm: Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)}
 rules:
   face:
-    name: Yüz bulma
-    description: Yüzü bulunamayan fotoğraf ve videolar; yüz var mı?
-    icon: mdi:emoticon-neutral-outline
-    dashboard:
-      title: Yüz bulunmayanlar
-      explanation: Bu fotoğrafta ya da videoda yüz bulunamadı. Yüz varsa Evet (Yüz tanıma'ya geçer), yoksa Hayır. Silmek için sağ üstteki çöp simgesi.
-      buttons:
-        - id: has_face
-          text: Evet
-          icon: mdi:check
-          style: success
-          action: {remove_tag: rule/face/manual, add_tag: rule/face/ok}
-        - id: no_face
-          text: Hayır
-          icon: mdi:close
-          style: plain
-          action: {remove_tag: rule/face/manual, add_tag: rule/face/nok}
+    name: Yüz tanıma
+    description: Yüz bulunamayan ya da kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç, kimse yoksa boş bırak
+    icon: mdi:face-recognition
     settings:
-      delete_mode: &delete_mode
+      delete_mode:
         name: Silinen fotoğraflar nereye gitsin
         description: Çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
         default: trash
@@ -100,13 +88,6 @@ rules:
         description: Bir videodan alınacak en çok kare.
         default: 10
         selector: {number: {min: 1, max: 60, step: 1, mode: box}}
-    run: {check: face, missing: rule/face/manual, answered: [rule/face/ok, rule/face/nok], videos: true}
-  face_recognition:
-    name: Yüz tanıma
-    description: Kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç
-    icon: mdi:face-recognition
-    settings:
-      delete_mode: *delete_mode
       people:
         name: Kişiler
         description: Tanınacak kişiler; satır ekleyip çıkarabilirsin. Kişi, Immich'te yüzü tanınan kişinin adı; albüm, fotoğraflarının toplanacağı albüm (boşsa kişi adı). Videoda benzerlik skoru max ve üstü kişinin albümüne girer, min ile max arası bu sayfaya düşer, min altı o kişi değil. Fotoğraflarda skor yok.
@@ -124,11 +105,14 @@ rules:
       recognize:
         candidate: rule/face_recognition/candidate
         done: rule/face_recognition/done
-        manual: rule/face/ok
+        manual: rule/face/ok          # the old Yüz bulma answer "there is a face" (waits for names)
+        legacy_nok: rule/face/nok     # the old answer "no face": converted once to none + done
+        none: rule/face_recognition/none
+        faceless: true                # images Immich found no face in and scanned videos without one wait here too
         person_tag: rule/face_recognition/
     dashboard:
       title: Yüz tanıma
-      explanation: Bu fotoğrafta kimler var?
+      explanation: Bu fotoğrafta kimler var? Kimse yoksa boş bırakıp Ok.
       photos: {tag: rule/face_recognition/candidate}
       progress: null
       people: true
@@ -138,9 +122,9 @@ rules:
           text: Ok
           icon: mdi:check
           style: success
-          needs_people: true
+          # no name picked = no face (or nobody of ours): tag `none`
           action:
-            assign_people: {tag_prefix: rule/face_recognition/}
+            assign_people: {tag_prefix: rule/face_recognition/, none: rule/face_recognition/none}
             remove_tag: rule/face_recognition/candidate
             add_tag: rule/face_recognition/done
   trip:
