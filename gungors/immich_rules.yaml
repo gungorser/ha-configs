@@ -21,7 +21,7 @@
 #                            videos without one; no name picked on the page = tag `none`): videos inside
 #                            a person's score band and the images the user answered `ok` (a face) form a
 #                            queue computed at each run and kept in memory (`photos: {queue: true}`); an
-#                            item with a person tag or `none` is answered. legacy_tags are deleted.
+#                            item with a person tag or `none` is answered. legacy_tags are deleted. exclude: {sources: [id]} keeps that source's photos out of the queue.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
 #     title                    heading of the page (default: name)
@@ -109,6 +109,7 @@ rules:
         none: rule/face_recognition/none
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
         person_tag: rule/face_recognition/
+        exclude: {sources: [partou]}   # photos of these sources (tag source/<id>) never join the queue
         # tags of earlier versions, deleted from Immich (the queue is computed now; a person tag or none = answered)
         legacy_tags: [rule/face_recognition/candidate, rule/face_recognition/done, rule/face/manual]
     dashboard:
