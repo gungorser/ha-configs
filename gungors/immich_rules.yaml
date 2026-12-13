@@ -123,7 +123,7 @@ rules:
     run:
       recognize:
         candidate: rule/face_recognition/candidate
-        done: rule/face_recognition/done
+        done: rule/face_recognition/ok
         manual: rule/face/ok
         person_tag: rule/face_recognition/
     dashboard:
@@ -142,14 +142,14 @@ rules:
           action:
             assign_people: {tag_prefix: rule/face_recognition/}
             remove_tag: rule/face_recognition/candidate
-            add_tag: rule/face_recognition/done
+            add_tag: rule/face_recognition/ok
         - id: reject
           text: Hayır
           icon: mdi:close
           style: plain
           action:
             remove_tag: rule/face_recognition/candidate
-            add_tag: [rule/face_recognition/done, rule/face_recognition/none]
+            add_tag: [rule/face_recognition/ok, rule/face_recognition/none]
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
