@@ -16,11 +16,12 @@
 #                            missing + answered: [tags] instead: no tag for a face (Immich's own data
 #                            shows it), `missing` = none found (waits for the user), `answered` = the
 #                            user's final answers (ok / nok), never checked again.
-#                            recognize: {candidate, done, manual, faceless, legacy_nok, none} instead
-#                            (faceless: true = also images Immich found no face in and scanned videos
-#                            without one; no name picked on the page = tag `none`): videos inside a person's
-#                            score band and the images the user answered `ok` (a face) in the face rule get the `candidate` tag (the
-#                            page lists it); an answered one has `done`.
+#                            recognize: {manual, faceless, legacy_nok, none, person_tag, legacy_tags}
+#                            instead (faceless: true = also images Immich found no face in and scanned
+#                            videos without one; no name picked on the page = tag `none`): videos inside
+#                            a person's score band and the images the user answered `ok` (a face) form a
+#                            queue computed at each run and kept in memory (`photos: {queue: true}`); an
+#                            item with a person tag or `none` is answered. legacy_tags are deleted.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
 #     title                    heading of the page (default: name)
@@ -103,17 +104,17 @@ rules:
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
       recognize:
-        candidate: rule/face_recognition/candidate
-        done: rule/face_recognition/done
         manual: rule/face/ok          # the old Yüz bulma answer "there is a face" (waits for names)
-        legacy_nok: rule/face/nok     # the old answer "no face": converted once to none + done
+        legacy_nok: rule/face/nok     # the old answer "no face": converted once to none
         none: rule/face_recognition/none
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
         person_tag: rule/face_recognition/
+        # tags of earlier versions, deleted from Immich (the queue is computed now; a person tag or none = answered)
+        legacy_tags: [rule/face_recognition/candidate, rule/face_recognition/done, rule/face/manual]
     dashboard:
       title: Yüz tanıma
       explanation: Bu fotoğrafta kimler var? Kimse yoksa boş bırakıp Ok.
-      photos: {tag: rule/face_recognition/candidate}
+      photos: {queue: true}
       progress: null
       people: true
       scrubber: strip   # frame strip under the video; `bar` = the player's position bar again
@@ -125,8 +126,6 @@ rules:
           # no name picked = no face (or nobody of ours): tag `none`
           action:
             assign_people: {tag_prefix: rule/face_recognition/, none: rule/face_recognition/none}
-            remove_tag: rule/face_recognition/candidate
-            add_tag: rule/face_recognition/done
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
