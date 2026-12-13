@@ -105,7 +105,9 @@ rules:
         person_tag: rule/face/
         exclude: {sources: [partou]}   # photos of these sources (tag source/<id>) never join the queue
         # tags of earlier versions, deleted from Immich (the queue is computed now; a person tag or none = answered)
-        move_tags: {from: rule/face_recognition/, to: rule/face/}   # one time: delete this line after the first Sync
+        # one time (delete these two keys after the first Sync): the tag root moves, the old tags go
+        move_tags: {from: rule/face_recognition/, to: rule/face/}
+        legacy_tags: [rule/recognize/candidate, rule/recognize/ok, rule/face/manual_ok]
     dashboard:
       title: Yüz tanıma
       explanation: Bu fotoğrafta kimler var? Kimse yoksa boş bırakıp Ok.
