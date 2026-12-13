@@ -100,12 +100,12 @@ rules:
       recognize:
         manual: rule/face/ok          # the old Yüz bulma answer "there is a face" (waits for names)
         legacy_nok: rule/face/nok     # the old answer "no face": converted once to none
-        none: rule/face_recognition/none
+        none: rule/face/none
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
-        person_tag: rule/face_recognition/
+        person_tag: rule/face/
         exclude: {sources: [partou]}   # photos of these sources (tag source/<id>) never join the queue
         # tags of earlier versions, deleted from Immich (the queue is computed now; a person tag or none = answered)
-        legacy_tags: [rule/face_recognition/candidate, rule/face_recognition/done, rule/face/manual]
+        move_tags: {from: rule/face_recognition/, to: rule/face/}   # one time: delete this line after the first Sync
     dashboard:
       title: Yüz tanıma
       explanation: Bu fotoğrafta kimler var? Kimse yoksa boş bırakıp Ok.
@@ -120,7 +120,7 @@ rules:
           style: success
           # no name picked = no face (or nobody of ours): tag `none`
           action:
-            assign_people: {tag_prefix: rule/face_recognition/, none: rule/face_recognition/none}
+            assign_people: {tag_prefix: rule/face/, none: rule/face/none}
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
