@@ -16,7 +16,7 @@
 #                            missing + answered: [tags] instead: no tag for a face (Immich's own data
 #                            shows it), `missing` = none found (waits for the user), `answered` = the
 #                            user's final answers (ok / nok), never checked again.
-#                            recognize: {manual, faceless, legacy_nok, none, person_tag, exclude}
+#                            recognize: {faceless, none, person_tag, exclude}; tags: rule/face/by_person/<name>, rule/face/none
 #                            instead (faceless: true = also images Immich found no face in and scanned
 #                            videos without one; no name picked on the page = tag `none`): videos inside
 #                            a person's score band and the images the user answered `ok` (a face) form a
@@ -98,11 +98,9 @@ rules:
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
       recognize:
-        manual: rule/face/ok          # the old Yüz bulma answer "there is a face" (waits for names)
-        legacy_nok: rule/face/nok     # the old answer "no face": converted once to none
         none: rule/face/none
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
-        person_tag: rule/face/
+        person_tag: rule/face/by_person/
         exclude: {sources: [partou]}   # photos of these sources (tag source/<id>) never join the queue
     dashboard:
       title: Yüz tanıma
@@ -118,7 +116,7 @@ rules:
           style: success
           # no name picked = no face (or nobody of ours): tag `none`
           action:
-            assign_people: {tag_prefix: rule/face/, none: rule/face/none}
+            assign_people: {tag_prefix: rule/face/by_person/, none: rule/face/none}
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
@@ -154,3 +152,12 @@ sources:
         name: Her gün şu saatten sonra çek
         default: "18:00"
         selector: {time: {}}
+
+# One-time tag root moves (remove once they ran). `none` is a keyword, not a person: it stays out of by_person.
+move_tags:
+  - from: rule/face/
+    to: rule/face/by_person/
+    skip: [rule/face/none, rule/face/ok, rule/face/nok, rule/face/manual]
+  - from: rule/trip/
+    to: rule/trip/by_name/
+    skip: [rule/trip/by_date/, rule/trip/by_loc/]
