@@ -60,7 +60,7 @@ rules:
     settings:
       delete_mode:
         name: Silinen fotoğraflar nereye gitsin
-        description: Çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
+        description: Çöp simgesine basılınca fotoğraf: çöp kutusu Immich'te ayarlı süre (varsayılan 30 gün) geri alınabilir; kalıcı silme geri alınamaz.
         default: trash
         selector:
           select:
@@ -68,8 +68,8 @@ rules:
               - {value: trash, label: Çöp kutusu (geri alınabilir)}
               - {value: delete, label: Kalıcı silme (geri alınamaz)}
       detect_faces:
-        name: Immich yüz algılamayı başlat
-        description: Kaydedince Immich'te Face Detection işi "Missing" modunda başlar (sadece henüz taranmamış fotoğraflar). Sync de bunu başlatır ve videoları kendi yöntemimizle (kare kare yüz arama) tarar; ikisi bitince yüz kuralı çalışır.
+        name: Yüz taramasını şimdi başlat (tüm kullanıcılar)
+        description: Kaydedince, tüm kullanıcıların fotoğraf ve videoları için sırayla Immich yüz algılama (henüz taranmamışlar), Immich yüz tanıma (yüzleri kişilerle eşleştirir) ve videolarda bizim kare kare yüz taramamız çalışır. Üçü bitince kurallar çalışır. Sync düğmesi de aynısını yapar.
         on_save: detect_faces
         default: false
         selector: {boolean: {}}
