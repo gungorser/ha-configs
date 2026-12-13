@@ -16,12 +16,14 @@
 #                            missing + answered: [tags] instead: no tag for a face (Immich's own data
 #                            shows it), `missing` = none found (waits for the user), `answered` = the
 #                            user's final answers (ok / nok), never checked again.
-#                            recognize: {faceless, none, person_tag, exclude}; tags: rule/face/by_person/<name>, rule/face/none
-#                            instead (faceless: true = also images Immich found no face in and scanned
-#                            videos without one; no name picked on the page = tag `none`): videos inside
-#                            a person's score band and the images the user answered `ok` (a face) form a
-#                            queue computed at each run and kept in memory (`photos: {queue: true}`); an
-#                            item with a person tag or `none` is answered.  exclude: {sources: [id]} keeps that source's photos out of the queue.
+#                            recognize: {faceless, committed, person_tag, exclude, none}: the page's queue is computed at
+#                            each run from Immich's face data and the video scan (never from name tags) and kept in memory
+#                            (`photos: {queue: true}`): videos inside a person's score band and, with faceless: true, images
+#                            Immich found no face in and scanned videos without one. The page is a session: a name chip
+#                            writes/removes the tag `<person_tag><name>` at once, Save adds `committed` to the photos looked
+#                            at (and puts them in the person albums); only `committed` takes a photo off the queue.
+#                            Runs only ever add tags. exclude: {sources: [id]} keeps that source's photos out of the queue.
+#                            none: obsolete tag, only read by the one-time migrate_committed.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
 #     title                    heading of the page (default: name)
@@ -98,25 +100,18 @@ rules:
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
       recognize:
-        none: rule/face/none
+        none: rule/face/none          # obsolete answer tag, only read by the one-time migrate_committed
+        committed: rule/face/committed  # Save adds it to the photos looked at; such a photo never returns to the page
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
         person_tag: rule/face/by_person/
         exclude: {sources: [partou]}   # photos of these sources (tag source/<id>) never join the queue
     dashboard:
       title: Yüz tanıma
-      explanation: Bu fotoğrafta kimler var? Kimse yoksa boş bırakıp Ok.
+      explanation: Bu fotoğrafta kimler var? İsme basınca etiket hemen yazılır, tekrar basınca kalkar. Kimse yoksa boş geç. Bitince Kaydet.
       photos: {queue: true}
       progress: null
       people: true
       scrubber: strip   # frame strip under the video; `bar` = the player's position bar again
-      buttons:
-        - id: accept
-          text: Ok
-          icon: mdi:check
-          style: success
-          # no name picked = no face (or nobody of ours): tag `none`
-          action:
-            assign_people: {tag_prefix: rule/face/by_person/, none: rule/face/none}
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
