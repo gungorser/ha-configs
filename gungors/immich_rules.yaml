@@ -135,7 +135,7 @@ rules:
       scrubber: strip   # frame strip under the video; `bar` = the player's position bar again
       buttons:
         - id: accept
-          text: Evet
+          text: Ok
           icon: mdi:check
           style: success
           needs_people: true
@@ -143,13 +143,6 @@ rules:
             assign_people: {tag_prefix: rule/face_recognition/}
             remove_tag: rule/face_recognition/candidate
             add_tag: rule/face_recognition/ok
-        - id: reject
-          text: Hayır
-          icon: mdi:close
-          style: plain
-          action:
-            remove_tag: rule/face_recognition/candidate
-            add_tag: [rule/face_recognition/ok, rule/face_recognition/none]
   trip:
     name: Gezi
     description: Tatil ve gezi albümleri
