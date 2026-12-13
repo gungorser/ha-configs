@@ -158,3 +158,23 @@ rules:
         description: "İsteğe bağlı. min_days: bir ülkedeki en kısa tatil (ör. netherlands: 2); detail: hangi ülkede il ya da şehir adı kullanılsın; names: ülke adlarının albümdeki yazımı."
         selector: {object: {}}
     dashboard: null   # settings only: no tile or page on the Foto tab
+
+# Sources bring photos and videos INTO Immich from outside (a web service) before the rules look at
+# them; Sync pulls them first. Settings are asked in Configure > Services > Immich (one section per
+# source) and stored under the id (`partou`).
+sources:
+  partou:
+    name: Partou
+    description: Kreşin Partou'da paylaştığı fotoğraf ve videolar her gün Immich'e aktarılır
+    icon: mdi:baby-face-outline
+    settings:
+      username:
+        name: Partou e-postası
+        selector: {text: {type: email}}
+      password:
+        name: Partou şifresi
+        selector: {text: {type: password}}
+      after:
+        name: Her gün şu saatten sonra çek
+        default: "18:00"
+        selector: {time: {}}
