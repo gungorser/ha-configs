@@ -23,7 +23,7 @@
 #                            writes/removes the tag `<person_tag><name>` at once, Save adds `committed` to the photos looked
 #                            at (and puts them in the person albums); only `committed` takes a photo off the queue.
 #                            Runs only ever add tags. exclude: {sources: [id]} keeps that source's photos out of the queue.
-#                            none: obsolete tag, only read by the one-time migrate_committed.
+#                            none: obsolete tag,.
 #   dashboard                the page of the rule; left out = the default dashboard, `null` = no tile
 #                            or page on the Foto tab. Keys:
 #     title                    heading of the page (default: name)
@@ -100,7 +100,7 @@ rules:
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
       recognize:
-        none: rule/face/none          # obsolete answer tag, only read by the one-time migrate_committed
+        none: rule/face/none          # obsolete answer tag,
         committed: rule/face/committed  # Save adds it to the photos looked at; such a photo never returns to the page
         faceless: true                # images Immich found no face in and scanned videos without one wait here too
         person_tag: rule/face/by_person/
