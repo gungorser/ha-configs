@@ -128,7 +128,7 @@ rules:
         person_tag: rule/face_recognition/
     dashboard:
       title: Yüz tanıma
-      explanation: Fotoğrafta ya da videoda olan kişileri seç. Evet seçilenlere rule/face_recognition/<kişi> etiketi atar ve kişi albümlerine ekler; Hayır "bunlardan biri değil" der (silmez). Silmek için sağ üstteki çöp simgesi.
+      explanation: Bu fotoğrafta kimler var?
       photos: {tag: rule/face_recognition/candidate}
       progress: null
       people: true
