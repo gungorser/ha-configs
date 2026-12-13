@@ -52,7 +52,7 @@ defaults:
     progress: {of: ["rule/{rule}/ok", "rule/{rule}/nok", "rule/{rule}/manual"]}
     # every page has a delete icon at the top right: the rule's `delete_mode` setting decides trash
     # (restorable) or delete (for good); `delete: null` = none
-    delete: {confirm: Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)}
+    delete: {confirm: "Fotoğraf silinsin mi? (Ayardaki seçime göre çöp kutusuna gider ya da kalıcı silinir.)"}
 rules:
   face:
     name: Yüz tanıma
