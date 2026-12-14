@@ -138,7 +138,7 @@ views:
                 entity: vacuum.xiaomi_c102gl_9267_robot_cleaner
               cop_kutulari:           # the bins beside the driveway: tap opens the Afvalwijzer collection
                 entity: sensor.afvalwijzer_5685js_17_next_date   # window (card 1.18 popup), hold more-info
-                tap_action:
+                tap_action: &cop_popup
                   action: popup
                   title: Çöp takvimi
                   card:
@@ -400,6 +400,37 @@ views:
               tavan_light:                    # on the attic's sloped ceiling
                 <<: *light
                 entity: light.tavan
+        inbox:                                # card 1.51: messages in the dock's corner (icon + a word), a tap opens the detail
+          - entity: sensor.afvalwijzer_5685js_17_tomorrow   # bins: collected tomorrow
+            label: Çöp
+            icon: mdi:trash-can
+            not_state: [geen, unknown, unavailable]
+            tap_action: *cop_popup
+          - entity: sensor.afvalwijzer_5685js_17_today      # bins: collected today
+            label: Çöp
+            icon: mdi:trash-can
+            not_state: [geen, unknown, unavailable]
+            tap_action: *cop_popup
+          - entity: todo.shopping_list                      # shopping list with open items
+            label: Market
+            icon: mdi:cart
+            not_state: ["0", unknown, unavailable]
+            tap_action:
+              action: popup
+              title: Alışveriş listesi
+              card:
+                type: todo-list
+                entity: todo.shopping_list
+          - entity: binary_sensor.direct_drive_wash_completed   # washing machine finished (LG ThinQ)
+            label: Çamaşır
+            icon: mdi:washing-machine
+            on_state: ["on"]
+            tap_action:
+              action: popup
+              title: Çamaşır makinesi
+              card:
+                type: markdown
+                content: Çamaşır bitti, makineyi boşalt.
   # Positions of the manual covers without a device (input numbers in gungors/packages/input_number.yaml;
   # their initial value after a restart is set there): set one by hand to match the real cover
   - title: configs
