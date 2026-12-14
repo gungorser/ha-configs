@@ -236,7 +236,7 @@ views:
                 entity: light.bahce
           - floor: kat1
             programs:
-              - {entity: switch.gungor_customizations_kaan_uyku, name: Kaan uyku, icon: "mdi:sleep"}
+              - {entity: switch.gungor_customizations_kaan_uyku, name: Kaan uyku, icon: "mdi:baby-face"}
               - {entity: switch.gungor_customizations_yatak_odasi, name: Yatak odası, icon: "mdi:bed-king"}
               - {entity: switch.gungor_customizations_banyo, name: Banyo, icon: "mdi:shower"}
               - {entity: switch.gungor_customizations_calisma_odasi, name: Çalışma, icon: "mdi:laptop"}

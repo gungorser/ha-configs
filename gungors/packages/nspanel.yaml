@@ -30,7 +30,7 @@ automation:
         button_page01_label: Eylemler
         entity01: switch.gungor_customizations_kaan_uyku   # program switch: on = it runs (3h run outside its timings)
         entity01_name: Kaan uyku
-        entity01_icon: mdi:sleep
+        entity01_icon: mdi:baby-face
         entity01_icon_color: [0, 187, 250]
         entity02: button.gungor_customizations_evi_senkronla
         entity02_name: Sync
@@ -57,7 +57,7 @@ automation:
         button_page02_label: Programlar
         entity09: switch.gungor_customizations_kaan_uyku
         entity09_name: Kaan uyku
-        entity09_icon: mdi:sleep
+        entity09_icon: mdi:baby-face
         entity09_icon_color: [0, 187, 250]
         entity10: switch.gungor_customizations_yatak_odasi
         entity10_name: Yatak odası
