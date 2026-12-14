@@ -82,6 +82,8 @@ views:
           default: 0.15
         floors:
           - floor: kat0
+            programs:                         # card 1.50: the floor's program switches (NSPanel icons), tap toggles
+              - {entity: switch.gungor_customizations_salon, name: Salon, icon: "mdi:sofa"}
             focus: salon_light                # card 1.46: the remote's first pick on this floor
             rooms:
               salon: {sun: 1, covers: 2}
@@ -233,6 +235,10 @@ views:
                 <<: *light
                 entity: light.bahce
           - floor: kat1
+            programs:
+              - {entity: switch.gungor_customizations_kaan_uyku, name: Kaan uyku, icon: "mdi:sleep"}
+              - {entity: switch.gungor_customizations_yatak_odasi, name: Yatak odası, icon: "mdi:bed-king"}
+              - {entity: switch.gungor_customizations_banyo, name: Banyo, icon: "mdi:shower"}
             rooms:
               sercan: {sun: 1, covers: 2}
               bebek: {sun: 1, covers: 2}
@@ -330,6 +336,9 @@ views:
                 <<: *light
                 entity: light.balkon
           - floor: kat2
+            programs:
+              - {entity: switch.gungor_customizations_misafir_odasi, name: Misafir odası, icon: "mdi:bed"}
+              - {entity: switch.gungor_customizations_calisma_odasi, name: Çalışma, icon: "mdi:laptop"}
             rooms:
               misafir: {sun: 1, covers: 2}                  # the whole guest room, up to where its slope meets the walls
               melike: {sun: 0, covers: 3}                   # light only through the roof window: dark when its blind is closed
