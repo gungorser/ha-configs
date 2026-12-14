@@ -327,6 +327,9 @@ views:
               sercan_light:
                 <<: *light
                 entity: light.sercan
+              sercan_masa_light:              # card 1.52: the desk (Sercan's office), its plug: on = screens glow
+                <<: *light
+                entity: switch.sercan_plug
               banyo_light:
                 <<: *light
                 entity: light.banyo
