@@ -143,7 +143,7 @@ rules:
     settings:
       items:
         name: Kaynaklar
-        description: Her satır bir kaynak ve kendi ayarları (Partou için e-posta, şifre, ne sıklıkla çekileceği, albüm öneki ve paylaşım). Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre.
+        description: Her satır bir kaynak için albüm ayarı (albüm öneki ve paylaşım). Kaynağın kendi ayarları (e-posta, şifre, sıklık) Kaynaklar listesinde. Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre.
         default:
           - {source: partou, prefix: kaan, share: [melike]}
         selector:
@@ -154,9 +154,6 @@ rules:
               source: {label: Kaynak, required: true, selector: {select: {options: [partou]}}}
               prefix: {label: Albüm öneki, selector: {text: {}}}
               share: {label: Albüm kiminle paylaşılsın, selector: {select: {multiple: true, custom_value: true, options: []}}}
-              username: {label: Partou e-postası, selector: {text: {type: email}}}
-              password: {label: Partou şifresi, selector: {text: {type: password}}}
-              every: {label: Ne sıklıkla çekilsin, selector: {duration: {}}}
     run:
       monthly: {prefix: kaan, source: partou}   # defaults; the settings above win
     dashboard: null
