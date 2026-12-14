@@ -143,9 +143,9 @@ rules:
     settings:
       items:
         name: Kaynaklar
-        description: Her satır bir kaynak için albüm ayarı (albüm öneki ve paylaşım). Kaynağın kendi ayarları (e-posta, şifre, sıklık) Kaynaklar listesinde. Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre. Immich'i ezer açıksa kaynak Immich'te elle yapılanı geri alır, albümden çıkarılan fotoğraf geri eklenir, kalıcı silinen yeniden yüklenir, etiketi silinene etiket eklenir.
+        description: Her satır bir kaynak için albüm ayarı (albüm öneki ve paylaşım). Kaynağın kendi ayarları (e-posta, şifre, sıklık) Kaynaklar listesinde. Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre. Albüm Immich'i ezer açıksa albümden elle çıkarılan fotoğraf geri eklenir.
         default:
-          - {source: partou, prefix: kaan, share: [melike], overrides_source: true, overrides_album: true}
+          - {source: partou, prefix: kaan, share: [melike], overrides_album: true}
         selector:
           object:
             multiple: true
@@ -154,10 +154,9 @@ rules:
               source: {label: Kaynak, required: true, selector: {select: {options: [partou]}}}
               prefix: {label: Albüm öneki, selector: {text: {}}}
               share: {label: Albüm kiminle paylaşılsın, selector: {select: {multiple: true, custom_value: true, options: []}}}
-              overrides_source: {label: Kaynak Immich'i ezer (silinen foto yeniden yüklenir, etiketsiz etiketlenir), selector: {boolean: {}}}
               overrides_album: {label: Albüm Immich'i ezer (albümden çıkarılan foto geri eklenir), selector: {boolean: {}}}
     run:
-      monthly: {prefix: kaan, source: partou, overrides_source: true, overrides_album: true}   # defaults; the settings above win
+      monthly: {prefix: kaan, source: partou, overrides_album: true}   # defaults; the settings above win
     dashboard: null
 
 # Sources bring photos and videos INTO Immich from outside (a web service) before the rules look at
@@ -180,3 +179,8 @@ sources:
         description: Kaynak bu aralıkla kontrol edilir (saat:dakika). Varsayılan 24 saat.
         default: {hours: 24, minutes: 0, seconds: 0}
         selector: {duration: {}}
+      overrides_source:
+        name: Portal Immich'i ezer
+        description: Açıksa her çekimde portal doğru kabul edilir. Immich'ten kalıcı silinen foto yeniden yüklenir, etiketi silinen foto etiketlenir. Çöpteki foto bırakılır.
+        default: true
+        selector: {boolean: {}}
