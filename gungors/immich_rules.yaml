@@ -127,6 +127,13 @@ rules:
         description: "İsteğe bağlı. min_days: bir ülkedeki en kısa tatil (ör. netherlands: 2); detail: hangi ülkede il ya da şehir adı kullanılsın; names: ülke adlarının albümdeki yazımı."
         selector: {object: {}}
     dashboard: null   # settings only: no tile or page on the Foto tab
+  daily:
+    name: Günlük
+    description: Düzenli çekilen kaynakların fotoğraflarını aylık albümlere böler
+    icon: mdi:calendar-month
+    run:
+      monthly: {prefix: kaan, source: partou}   # album kaan_partou_mart_2026 (capture month)
+    dashboard: null
 
 # Sources bring photos and videos INTO Immich from outside (a web service) before the rules look at
 # them; Sync pulls them first. Settings are asked in Configure > Services > Immich (one section per
