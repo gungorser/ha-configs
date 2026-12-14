@@ -57,6 +57,7 @@ defaults:
     delete: {confirm: ""}   # empty = no question, the icon deletes at once (where it goes: `delete_mode`)
 rules:
   face:
+    album: {share: [melike, halil, insaf, onur, murat]}   # person albums (Kaan ...), shared with these Immich users
     name: Yüz tanıma
     description: Yüz bulunamayan ya da kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç, kimse yoksa boş bırak
     icon: mdi:face-recognition
@@ -113,6 +114,7 @@ rules:
       people: true
       scrubber: strip   # frame strip under the video; `bar` = the player's position bar again
   trip:
+    album: {share: [melike]}
     name: Gezi
     description: Tatil ve gezi albümleri
     icon: mdi:airplane
@@ -128,6 +130,7 @@ rules:
         selector: {object: {}}
     dashboard: null   # settings only: no tile or page on the Foto tab
   daily:
+    album: {share: [melike]}
     name: Günlük
     description: Düzenli çekilen kaynakların fotoğraflarını aylık albümlere böler
     icon: mdi:calendar-month
