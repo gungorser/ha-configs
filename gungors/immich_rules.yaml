@@ -57,7 +57,7 @@ defaults:
     delete: {confirm: ""}   # empty = no question, the icon deletes at once (where it goes: `delete_mode`)
 rules:
   face:
-    album: {share: [melike, halil, insaf, onur, murat]}   # person albums (Kaan ...), shared with these Immich users
+    album: {share: [melike, halil, insaf, murat]}   # person albums (Kaan ...), shared with these Immich users
     name: Yüz tanıma
     description: Yüz bulunamayan ya da kimin olduğu belli olmayan fotoğraf ve videolar; kişileri seç, kimse yoksa boş bırak
     icon: mdi:face-recognition
@@ -141,21 +141,22 @@ rules:
     description: Düzenli çekilen kaynakların fotoğraflarını aylık albümlere böler
     icon: mdi:calendar-month
     settings:
-      prefix:
-        name: Albüm öneki
-        description: Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026); ay fotoğrafın çekim zamanına göre.
-        default: kaan
-        selector: {text: {}}
-      source:
-        name: Kaynak
-        description: Hangi kaynağın fotoğrafları aylık albümlere bölünsün.
-        default: partou
-        selector: {select: {options: [partou]}}
-      share:
-        name: Albüm kiminle paylaşılsın
-        description: Albümün düzenleyici olarak ekleneceği Immich kullanıcıları (ad, ilk ad ya da e-posta adı). Boşsa özel albüm.
-        default: [melike]
-        selector: {select: {multiple: true, custom_value: true, options: []}}
+      items:
+        name: Kaynaklar
+        description: Her satır bir kaynak ve kendi ayarları (Partou için e-posta, şifre, ne sıklıkla çekileceği, albüm öneki ve paylaşım). Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre.
+        default:
+          - {source: partou, prefix: kaan, share: [melike]}
+        selector:
+          object:
+            multiple: true
+            label_field: source
+            fields:
+              source: {label: Kaynak, required: true, selector: {select: {options: [partou]}}}
+              prefix: {label: Albüm öneki, selector: {text: {}}}
+              share: {label: Albüm kiminle paylaşılsın, selector: {select: {multiple: true, custom_value: true, options: []}}}
+              username: {label: Partou e-postası, selector: {text: {type: email}}}
+              password: {label: Partou şifresi, selector: {text: {type: password}}}
+              every: {label: Ne sıklıkla çekilsin, selector: {duration: {}}}
     run:
       monthly: {prefix: kaan, source: partou}   # defaults; the settings above win
     dashboard: null
