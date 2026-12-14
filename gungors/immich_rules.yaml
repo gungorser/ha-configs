@@ -96,7 +96,8 @@ rules:
             label_field: name
             fields:
               name: {label: Kişi, required: true, selector: {text: {}}}
-              album: {label: Albüm, selector: {text: {}}}
+              album: {label: Albüm adı, selector: {text: {}}}
+              share: {label: Albüm kiminle paylaşılsın, selector: {select: {multiple: true, custom_value: true, options: []}}}
               min: {label: Min skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
               max: {label: Max skor, selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
     run:
@@ -119,6 +120,11 @@ rules:
     description: Tatil ve gezi albümleri
     icon: mdi:airplane
     settings:
+      share:
+        name: Albüm kiminle paylaşılsın
+        description: Albümün düzenleyici olarak ekleneceği Immich kullanıcıları (ad, ilk ad ya da e-posta adı). Boşsa özel albüm.
+        default: [melike]
+        selector: {select: {multiple: true, custom_value: true, options: []}}
       distance_km:
         name: Gezi için evden uzaklık
         description: Evden bu kadar uzakta çekilen ilk fotoğraf bir tatil başlatır, evde çekilen ilk fotoğraf bitirir. Her tatil için ayrı bir albüm açılır (ör. antalya_2025).
@@ -134,8 +140,24 @@ rules:
     name: Günlük
     description: Düzenli çekilen kaynakların fotoğraflarını aylık albümlere böler
     icon: mdi:calendar-month
+    settings:
+      prefix:
+        name: Albüm öneki
+        description: Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026); ay fotoğrafın çekim zamanına göre.
+        default: kaan
+        selector: {text: {}}
+      source:
+        name: Kaynak
+        description: Hangi kaynağın fotoğrafları aylık albümlere bölünsün.
+        default: partou
+        selector: {select: {options: [partou]}}
+      share:
+        name: Albüm kiminle paylaşılsın
+        description: Albümün düzenleyici olarak ekleneceği Immich kullanıcıları (ad, ilk ad ya da e-posta adı). Boşsa özel albüm.
+        default: [melike]
+        selector: {select: {multiple: true, custom_value: true, options: []}}
     run:
-      monthly: {prefix: kaan, source: partou}   # album kaan_partou_mart_2026 (capture month)
+      monthly: {prefix: kaan, source: partou}   # defaults; the settings above win
     dashboard: null
 
 # Sources bring photos and videos INTO Immich from outside (a web service) before the rules look at
@@ -153,7 +175,8 @@ sources:
       password:
         name: Partou şifresi
         selector: {text: {type: password}}
-      after:
-        name: Her gün şu saatten sonra çek
-        default: "18:00"
-        selector: {time: {}}
+      every:
+        name: Ne sıklıkla çekilsin
+        description: Kaynak bu aralıkla kontrol edilir (saat:dakika). Varsayılan 24 saat.
+        default: {hours: 24, minutes: 0, seconds: 0}
+        selector: {duration: {}}
