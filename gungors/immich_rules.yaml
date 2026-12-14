@@ -143,7 +143,7 @@ rules:
     settings:
       items:
         name: Kaynaklar
-        description: Her satır bir kaynak için albüm ayarı (albüm öneki ve paylaşım). Kaynağın kendi ayarları (e-posta, şifre, sıklık) Kaynaklar listesinde. Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre. Immich'i ezer açıksa kaynak Immich'te elle yapılanı geri alır: albümden çıkarılan fotoğraf geri eklenir, kalıcı silinen yeniden yüklenir, etiketi silinene etiket eklenir.
+        description: Her satır bir kaynak için albüm ayarı (albüm öneki ve paylaşım). Kaynağın kendi ayarları (e-posta, şifre, sıklık) Kaynaklar listesinde. Albüm adı önek_kaynak_ay_yıl olur (ör. kaan_partou_mart_2026), ay fotoğrafın çekim zamanına göre. Immich'i ezer açıksa kaynak Immich'te elle yapılanı geri alır, albümden çıkarılan fotoğraf geri eklenir, kalıcı silinen yeniden yüklenir, etiketi silinene etiket eklenir.
         default:
           - {source: partou, prefix: kaan, share: [melike], overrides_immich: true}
         selector:
