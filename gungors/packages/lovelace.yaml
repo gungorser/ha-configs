@@ -27,3 +27,9 @@ lovelace:
       icon: mdi:home-lightbulb
       show_in_sidebar: true
       filename: gungors/dashboards/floorplan_3d.yaml
+    floorplan-next-dashboard:
+      mode: yaml
+      title: Floorplan Next
+      icon: mdi:home-lightbulb-outline
+      show_in_sidebar: true
+      filename: gungors/dashboards/floorplan_next.yaml
