@@ -83,7 +83,7 @@ views:
               confirmation:
                 text: Melike'nin telefonu çalsın mı?
         lighting:
-          default: 0.15
+          default: 0.01                       # FloorplanNext: ambient (the page bakes direct light only)
         floors:
           - floor: kat0
             programs:                         # card 1.50: the floor's program switches (NSPanel icons), tap toggles
