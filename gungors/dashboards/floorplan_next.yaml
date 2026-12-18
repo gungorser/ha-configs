@@ -131,15 +131,13 @@ views:
                 hold_action:
                   action: more-info
               # objects: tap and hold more-info (like their icons on floorplan.yaml)
-              salon_tv: &object
-                entity: media_player.salon_tv
+              # (the salon TV hangs in the guest room on kat2 since 2026-12-18, see kat2 below)
+              salon_vacuum: &object
+                entity: vacuum.xiaomi_c102gl_9267_robot_cleaner
                 tap_action:
                   action: more-info
                 hold_action:
                   action: more-info
-              salon_vacuum:
-                <<: *object
-                entity: vacuum.xiaomi_c102gl_9267_robot_cleaner
               cop_kutulari:           # the bins beside the driveway: tap opens the Afvalwijzer collection
                 entity: sensor.afvalwijzer_5685js_17_next_date   # window (card 1.18 popup), hold more-info
                 tap_action: &cop_popup
@@ -370,6 +368,10 @@ views:
                 entity: input_number.melike_cover_position
                 selectable: false
               # the wardrobe sliding doors between melike and misafir are static geometry on this page (no motor, no entity)
+              # object: the TV opposite the sofa (moved from the salon, tap and hold: more-info)
+              salon_tv:
+                <<: *object
+                entity: media_player.salon_tv
               # radiators (climate: the room's thermostat)
               misafir_climate:
                 <<: *climate
