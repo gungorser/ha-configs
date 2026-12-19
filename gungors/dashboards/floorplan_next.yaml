@@ -47,6 +47,7 @@
 # night 0.15. A light's `gain`: its brightness at full intensity, times the render's.
 
 views:
+  # One view (the configs tab is gone, 2026-12-19): the manual covers are set from the card's settings popup (gear in the dock, tab Mock elemanlar).
   - title: Floorplan
     path: floorplan
     type: panel
@@ -439,38 +440,3 @@ views:
               card:
                 type: markdown
                 content: Çamaşır bitti, makineyi boşalt.
-  # Positions of the manual covers without a device (input numbers in gungors/packages/input_number.yaml;
-  # their initial value after a restart is set there): set one by hand to match the real cover
-  - title: configs
-    path: configs
-    cards:
-      - type: entities
-        title: Cover positions
-        entities:
-          - entity: input_number.mutfak_cover_position
-            name: Mutfak blind
-          - entity: input_number.yemek_cover_position
-            name: Yemek blind
-          - entity: input_number.salon_kucuk_cover_position
-            name: Salon kucuk perde
-          - entity: input_number.salon_vitray_cover_position
-            name: Salon vitray perde
-          - entity: input_number.giris_kapisi_cover_position
-            name: Giris kapisi perde
-          - entity: input_number.banyo_cover_position
-            name: Banyo blind
-          - entity: input_number.koridor2_cover_position
-            name: Koridor2 blind
-          - entity: input_number.melike_cover_position
-            name: Melike cati penceresi blind
-          - entity: input_number.garaj_door_position
-            name: Garaj kapisi
-          - entity: input_number.melike_dolap_kapi_position
-            name: Melike dolap kapisi
-          - entity: input_number.misafir_dolap_kapi_position
-            name: Misafir dolap kapisi
-      - type: entities
-        title: Robot map
-        entities:
-          - entity: input_number.vacuum_map_opacity
-            name: Harita saydamligi (opaklik)
