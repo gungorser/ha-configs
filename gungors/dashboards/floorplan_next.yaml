@@ -374,7 +374,13 @@ views:
               melike_cover:                   # melike's roof window blind (manual: follows its position number, not selectable)
                 entity: input_number.melike_cover_position
                 selectable: false
-              # the wardrobe sliding doors between melike and misafir are static geometry on this page (no motor, no entity)
+              # wardrobe sliding doors between melike and misafir (mock: follow their position number, not selectable)
+              melike_dolap_kapi:
+                entity: input_number.melike_dolap_kapi_position
+                selectable: false
+              misafir_dolap_kapi:
+                entity: input_number.misafir_dolap_kapi_position
+                selectable: false
               # object: the TV opposite the sofa (moved from the salon, tap and hold: more-info)
               salon_tv:
                 <<: *object
