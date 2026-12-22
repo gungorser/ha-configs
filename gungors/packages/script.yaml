@@ -1,20 +1,6 @@
 # script: every `script:` entry of the gungors packages, one section per topic.
 
 script:
-  # --- garaj_door_toggle -------------------------------------------------------------------------
-  # Tap on the garage door in the 3D floor page (floorplan_next.yaml): the door is only a picture driven by
-  # input_number.garaj_door_position (no motor), so a tap swaps closed (0) and open (100).
-  garaj_door_toggle:
-    alias: Garaj kapısı resmini aç/kapat
-    icon: mdi:garage
-    mode: single
-    sequence:
-      - action: input_number.set_value
-        target:
-          entity_id: input_number.garaj_door_position
-        data:
-          value: "{{ 0 if states('input_number.garaj_door_position') | float(0) > 50 else 100 }}"
-
   # --- doorbell_pause ----------------------------------------------------------------------------
   # Turns the doorbell camera (Eufy, switch.doorbell_camera_enabled) off for `minutes` (default 1),
   # from a key hold (event.yaml: koridor0 araba key 1 minute, yemek mutfak key 5 minutes). input_boolean.doorbell_paused (input_boolean.yaml) marks
