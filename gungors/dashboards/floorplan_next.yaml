@@ -111,9 +111,11 @@ views:
                     entity_id: cover.salon
                 hold_action:
                   action: more-info
-              garaj_door:             # garage door (manual: follows its position number, not selectable)
+              garaj_door:             # garage door (a picture driven by its position number; a tap swaps open/closed)
                 entity: input_number.garaj_door_position
-                selectable: false
+                tap_action:
+                  action: perform-action
+                  perform_action: script.garaj_door_toggle
               yemek_blind:            # garden door (manual: follows its position number, not selectable)
                 entity: input_number.yemek_cover_position
                 selectable: false
