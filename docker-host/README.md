@@ -16,7 +16,6 @@ service stacks (`proxy`, `dns`, `auth`, ...) are their own areas on top of this 
 | Blender 5.2.4 (blender.org tarball, sha256 pinned) in `/opt/blender-<version>`, `/opt/blender` links to it; user `blender` (home `/var/lib/blender`) | `setup.sh` |
 | "MCP for Blender" add-on 1.7 (ahujasid/blender-mcp `addon.py` at commit `41a1843`, sha256 pinned) in the `blender` user's profile | `setup.sh` |
 | `blender-mcp-start` / `blender-mcp-stop`: Blender under Xvfb in the transient unit `blender-mcp` (4 GB max, low CPU weight), add-on server on port 9876; never at boot | `files/usr/local/sbin/`, `files/usr/local/lib/blender-mcp/start_mcp.py` |
-| `render-floor <scene.blend> <config> [lo\|hi\|dev] [front\|all]`: an ha-floorplan floor build in a background Blender, transient unit `blender-render` (4 GB max, low CPU weight, OOMScoreAdjust -500); stops Immich machine learning for the render and starts it again afterwards (also on failure) | `files/usr/local/sbin/render-floor` |
 | Memory priorities (table below): `bulk.slice` soft ceiling for Immich and Paperless, 4 GB `/swapfile` (swappiness 10) | `files/etc/systemd/system/bulk.slice`, `files/etc/sysctl.d/`, `setup.sh` |
 | Firewall: port 9876 only from the Proxmox host (own nftables table, Docker untouched) | `files/etc/nftables-blender-mcp.nft`, `blender-mcp-firewall.service` |
 | Unattended Debian security upgrades, no automatic reboot; Docker upgraded by hand | `files/etc/apt/apt.conf.d/` |

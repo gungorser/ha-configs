@@ -17,14 +17,13 @@ in ha-dashboards. No agent for YAML or cards: the main session works here itself
   Never write repo files live with `ha_write_file`. A dashboard that references a new entity goes
   after its package. Follow the Home Assistant MCP best-practice skill before automations,
   helpers, scripts or dashboards.
-- A new entity on the 3D floor view: find its position in `gungors/dashboards/floorplan.yaml` (old 2D) first.
 - The floorplan (page, card `gungors-floor-card`, its dashboard) lives only in the local project on pve (`/home/claude/work/floorplan`).
-  The floorplan dashboards and the floor card here and in ha-dashboards are old: do not edit them.
+  The old floorplan dashboards and the floor card were removed here and in ha-dashboards on 2026-12-26.
 - `gungors` wrappers drive hidden original entities: dashboards and automations use the wrapper
   (`cover.sercan`, never `cover.sercan_blind`). Options and attributes: ha-integrations README.
 - Credentials only via `!secret`. UI-only integrations stay in the UI. UI automations moved into
   packages keep their `id`.
-- Page entity ids and the card <-> page protocol: ha-floorplan `src/render/config*.json` and
+- Page entity ids and the card <-> page protocol: the floorplan project's `config/house.json` and
   `docs/page.md` (read only).
 - Cards (ha-dashboards; `add_repo gungorser/ha-dashboards` in a cloud session if it is missing):
   bump `VERSION`, commit, GitHub release `vX.Y.Z`, update in HACS, bump the resource `&v=` so
@@ -64,9 +63,9 @@ there itself, following that repository's CLAUDE.md.
   each other. Independent steps may run in parallel (modeler draws while baking renders).
 - Blender has no owner: every agent uses it for its own function and never does another agent's.
   The live Blender answers one call at a time, so calls stay short; renders and builds run in a
-  background Blender (ha-floorplan `src/render/bake.py`) and never block it.
+  background Blender (the floorplan project's `./house bake`) and never block it.
 - Flows: new thing on the 3D view: main session in ha-configs (old 2D position, HA entity) ->
-  modeler -> baking -> main session (`floorplan_3d.yaml` mapping). Page/card protocol change:
+  modeler -> baking -> main session (`src/dashboard/floorplan.yaml` mapping). Page/card protocol change:
   baking (page + `docs/page.md`) -> main session (card in ha-dashboards). Integration change:
   ha-integrations (release) -> ha-configs (YAML, `gungors.reload`).
 - Contracts (change one side, update the other): Blender object names (modeler -> baking), page

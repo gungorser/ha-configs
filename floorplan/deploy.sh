@@ -7,7 +7,7 @@
 # The release brings its dashboard along (next/home_assistant/floorplan.yaml). It names entities and phones, so it never goes under
 # /config/www, which is served without a login, but to /config/floorplan (`filename` in gungors/packages/lovelace.yaml).
 # Page and dashboard are swapped, kept and rolled back together.
-# mode: status | deploy | force (same as deploy) | rollback
+# mode: status | deploy | force (same as deploy) | rollback | clean2d
 set -u
 MODE=${1:-status}
 CONFIG=${CONFIGS_ROOT:-/config}
@@ -63,6 +63,11 @@ case "$MODE" in
     fi
     echo "deployed floorplan $NEW -> $TARGET ($(du -sh "$TARGET" | cut -f1); previous kept for rollback)"
     ;;
+  clean2d)
+    # one-off (2026-12-26): the pictures of the old 2D floorplan; nothing uses them any more. Safe to delete this mode.
+    rm -rf "$CONFIG/www/images/floorplan"
+    echo "removed $CONFIG/www/images/floorplan"
+    ;;
   rollback)
     [ -e "$PREV" ] || { echo "no previous version of $TARGET"; exit 1; }
     rm -rf "$STAGE"
@@ -73,7 +78,7 @@ case "$MODE" in
     echo "rolled back $TARGET (rollback again to undo)"
     ;;
   *)
-    echo "unknown mode $MODE (status | deploy | force | rollback)"
+    echo "unknown mode $MODE (status | deploy | force | rollback | clean2d)"
     exit 1
     ;;
 esac
