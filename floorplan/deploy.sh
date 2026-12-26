@@ -4,6 +4,9 @@
 # are not in this repository: ha-floorplan's deploy on the docker VM copies them to the NAS share `floorplan`
 # (\\192.168.0.222\floorplan), which HA mounts as network storage `floorplan` (usage share,
 # /share/floorplan). This script swaps a copy of that folder in; see README.md here.
+# The release brings its dashboard along (next/home_assistant/floorplan.yaml). It names entities and phones, so it never goes under
+# /config/www, which is served without a login, but to /config/floorplan (`filename` in gungors/packages/lovelace.yaml).
+# Page and dashboard are swapped, kept and rolled back together.
 # mode: status | deploy | force (same as deploy) | rollback
 set -u
 MODE=${1:-status}
@@ -14,11 +17,22 @@ if [ -z "${FLOORPLAN_SOURCE:-}" ] && [ ! -d "$SRC" ] && [ -d /share/Floorplan ];
 TARGET=$CONFIG/www/gungors_floor
 STAGE=$CONFIG/.ha-configs-stage/floorplan
 PREV=$CONFIG/.ha-configs-prev/floorplan
+DASH=$CONFIG/floorplan
+DASH_STAGE=$CONFIG/.ha-configs-stage/floorplan-dashboard
+DASH_PREV=$CONFIG/.ha-configs-prev/floorplan-dashboard
 
 # The source's version: the stamp ha-floorplan's deploy writes, else the newest file time.
 stamp() {
   if [ -f "$SRC/.version" ]; then cat "$SRC/.version"
   else echo "unstamped $(find "$SRC" -type f -exec stat -c %Y {} + 2>/dev/null | sort -n | tail -1)"; fi
+}
+
+# Exchanges two folders; one of them may be missing.
+exchange() {
+  rm -rf "$1.x"
+  if [ -e "$1" ]; then mv "$1" "$1.x" || return 1; fi
+  if [ -e "$2" ]; then mv "$2" "$1" || return 1; fi
+  if [ -e "$1.x" ]; then mv "$1.x" "$2" || return 1; fi
 }
 
 case "$MODE" in
@@ -33,11 +47,20 @@ case "$MODE" in
     rm -rf "$STAGE" && mkdir -p "$STAGE" "$CONFIG/.ha-configs-prev" || exit 1
     cp -R "$SRC/." "$STAGE/" || { rm -rf "$STAGE"; echo "copy failed, nothing changed"; exit 1; }
     rm -f "$STAGE/.version"
+    rm -rf "$DASH_STAGE"
+    if [ -d "$STAGE/next/home_assistant" ]; then
+      mv "$STAGE/next/home_assistant" "$DASH_STAGE" || { rm -rf "$STAGE"; echo "dashboard could not be set aside, nothing changed"; exit 1; }
+    fi
     echo "$NEW" > "$STAGE/.deployed"
     rm -rf "$PREV"
     if [ -e "$TARGET" ]; then mv "$TARGET" "$PREV" || exit 1; fi
     mkdir -p "$(dirname "$TARGET")"
     mv "$STAGE" "$TARGET" || { echo "swap failed, restoring"; mv "$PREV" "$TARGET"; exit 1; }
+    if [ -d "$DASH_STAGE" ]; then
+      rm -rf "$DASH_PREV"
+      if [ -e "$DASH" ]; then mv "$DASH" "$DASH_PREV" || exit 1; fi
+      mv "$DASH_STAGE" "$DASH" || { echo "dashboard swap failed, restoring"; mv "$DASH_PREV" "$DASH"; exit 1; }
+    fi
     echo "deployed floorplan $NEW -> $TARGET ($(du -sh "$TARGET" | cut -f1); previous kept for rollback)"
     ;;
   rollback)
@@ -46,6 +69,7 @@ case "$MODE" in
     if [ -e "$TARGET" ]; then mv "$TARGET" "$STAGE" || exit 1; fi
     mv "$PREV" "$TARGET" || exit 1
     if [ -e "$STAGE" ]; then mv "$STAGE" "$PREV"; fi
+    if [ -e "$DASH_PREV" ]; then exchange "$DASH" "$DASH_PREV" || exit 1; fi
     echo "rolled back $TARGET (rollback again to undo)"
     ;;
   *)

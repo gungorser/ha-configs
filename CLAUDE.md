@@ -18,6 +18,8 @@ in ha-dashboards. No agent for YAML or cards: the main session works here itself
   after its package. Follow the Home Assistant MCP best-practice skill before automations,
   helpers, scripts or dashboards.
 - A new entity on the 3D floor view: find its position in `gungors/dashboards/floorplan.yaml` (old 2D) first.
+- The floorplan (page, card `gungors-floor-card`, its dashboard) lives only in the local project on pve (`/home/claude/work/floorplan`).
+  The floorplan dashboards and the floor card here and in ha-dashboards are old: do not edit them.
 - `gungors` wrappers drive hidden original entities: dashboards and automations use the wrapper
   (`cover.sercan`, never `cover.sercan_blind`). Options and attributes: ha-integrations README.
 - Credentials only via `!secret`. UI-only integrations stay in the UI. UI automations moved into
