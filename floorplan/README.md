@@ -33,7 +33,7 @@ the new renders.
 
 `next/home_assistant/floorplan.yaml` of the release goes to `/config/floorplan/` (never under `/config/www`: that is served without a
 login). It is the dashboard "Floorplan" (`gungors/packages/lovelace.yaml`), edited in the floorplan project (`src/dashboard/`).
-`dashboards/floorplan.yaml`, `floorplan_3d.yaml` and `floorplan_next.yaml` here are the old ones, kept for a way back only.
+The old dashboards (`floorplan.yaml`, `floorplan_3d.yaml`, `floorplan_next.yaml`) were removed from this repository on 2026-12-26.
 
 ## Rollback
 

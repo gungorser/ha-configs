@@ -11,7 +11,7 @@
   `homeassistant: packages: !include_dir_named gungors/packages`. `packages/shell_command.yaml` holds the
   deploy shell_commands for all areas (root README).
 - `dashboards/<name>.yaml`: YAML dashboards, registered in `packages/lovelace.yaml`
-  (`filename: gungors/dashboards/<name>.yaml`; `floorplan` = old 2D, `floorplan_3d`, `program`,
+  (`filename: gungors/dashboards/<name>.yaml`; `program`,
   `gungors`: the control dashboard, Baseline card and the integration's action buttons).
 
 ## Deploy
@@ -55,4 +55,4 @@ without a reload. Run HA's config check before a restart. Dashboards only need a
   Map Extractor). Alpha-24 reauth can fail with "Unknown error" (`existing_entry` is None in
   `config_flow.py` when the host differs); then delete the entry and add it again.
 - The Salon X20+ map is `camera.xiaomi_robot_vacuum_x20_map` from the Dreame Vacuum integration, not
-  from the extractor. The floor page (`vacuum_map` in `dashboards/floorplan_3d.yaml`) uses it.
+  from the extractor. The floor page (`vacuum_map` in the floorplan project's `src/dashboard/floorplan.yaml`) uses it.

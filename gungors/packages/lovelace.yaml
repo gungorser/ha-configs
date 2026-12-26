@@ -6,8 +6,6 @@ lovelace:
   resources:
     - url: /local/community/scheduler-card/scheduler-card.js
       type: module
-    - url: /local/community/ha-floorplan/floorplan.js
-      type: module
   dashboards:
     gungors-dashboard:
       mode: yaml
