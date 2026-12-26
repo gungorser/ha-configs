@@ -20,16 +20,17 @@ lovelace:
       title: Floorplan
       icon: mdi:floor-plan
       show_in_sidebar: true
-      filename: gungors/dashboards/floorplan.yaml
+      filename: floorplan/floorplan.yaml          # comes with the floorplan release (area floorplan), not from this repository
+    # the addresses of the older floorplans open the one floorplan too, so that no device keeps a dead link
     floorplan3d-dashboard:
       mode: yaml
       title: Floorplan 3D
-      icon: mdi:home-lightbulb
-      show_in_sidebar: true
-      filename: gungors/dashboards/floorplan_3d.yaml
+      icon: mdi:floor-plan
+      show_in_sidebar: false
+      filename: floorplan/floorplan.yaml
     floorplan-next-dashboard:
       mode: yaml
       title: Floorplan Next
-      icon: mdi:home-lightbulb-outline
-      show_in_sidebar: true
-      filename: gungors/dashboards/floorplan_next.yaml
+      icon: mdi:floor-plan
+      show_in_sidebar: false
+      filename: floorplan/floorplan.yaml
