@@ -148,24 +148,24 @@ template:
       - condition: not
         conditions:
           - condition: state
-            entity_id: media_player.gungors_tv_2
+            entity_id: media_player.phys_salon_remote
             state:
               - "off"
               - unavailable
               - unknown
       - action: androidtv.adb_command
         target:
-          entity_id: media_player.gungors_tv_adb
+          entity_id: media_player.phys_salon_adb
         data:
           command: "dumpsys activity activities | grep mResumedActivity"
     sensor:
       - name: TV Foreground App
         unique_id: tv_foreground_app
         state: >-
-          {% if is_state('media_player.gungors_tv_2', ['off', 'unavailable', 'unknown']) %}
+          {% if is_state('media_player.phys_salon_remote', ['off', 'unavailable', 'unknown']) %}
             off
           {% else %}
-            {% set resp = state_attr('media_player.gungors_tv_adb', 'adb_response') or '' %}
+            {% set resp = state_attr('media_player.phys_salon_adb', 'adb_response') or '' %}
             {% set matches = resp | regex_findall('u0 ([^/]+)/') %}
             {{ matches[0] if matches | count > 0 else 'unknown' }}
           {% endif %}
