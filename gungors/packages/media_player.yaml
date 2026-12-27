@@ -33,11 +33,11 @@ media_player:
           # for the TV in the router.
           wake_address: 192.168.0.93
           wake_timeout: 60
-          # app name -> package (the source list shows the names). Choosing YouTube from a dashboard picks the
-          # caller's profile: Configure > TV: YouTube profilleri (the device page of the TV).
+          # app name -> package (the source list shows the names).
           apps:
             Netflix: com.netflix.ninja
             YouTube: com.google.android.youtube.tv
             Disney+: com.disney.disneyplus
             Prime Video: com.amazon.amazonvideo.livingroom
             Spotify: com.spotify.tv.android
+            Immich: nl.giejay.android.tv.immich
