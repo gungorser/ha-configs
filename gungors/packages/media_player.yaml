@@ -25,6 +25,11 @@ media_player:
           # MAC of the TV (seen on the LAN as 28:ad:18:c4:17:9d); verify with a magic packet while the TV is off.
           wake: "28:AD:18:C4:17:9D"
           wake_timeout: 60
+          # app name -> package (the source list shows the names). Choosing YouTube from a dashboard picks the
+          # caller's profile: Configure > TV: YouTube profilleri (the device page of the TV).
           apps:
-            - Netflix
-            - YouTube
+            Netflix: com.netflix.ninja
+            YouTube: com.google.android.youtube.tv
+            Disney+: com.disney.disneyplus
+            Prime Video: com.amazon.amazonvideo.livingroom
+            Spotify: com.spotify.tv.android
