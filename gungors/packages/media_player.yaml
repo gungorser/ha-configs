@@ -1,6 +1,6 @@
 # media_player: the living-room TV as one gungors wrapper (ha-integrations README, "Media player (TV)").
 # The TV is reached through four integrations; their entities are renamed to
-# media_player.phys_salon_<kind> and hidden, dashboards and automations use media_player.salon_tv.
+# media_player.phys_salon_<kind> and hidden, dashboards and automations use media_player.tv.
 # Rename (Settings -> Devices & services -> Entities, or ha_set_entity) before the first load:
 #   media_player.salon_tv           -> media_player.phys_salon_philips   (philips_js)
 #   remote.gungors_tv_remote        -> remote.phys_salon_philips         (philips_js)
@@ -11,9 +11,10 @@
 
 wake_on_lan:
 
+# The wrapper was first called salon_tv; the unique_id stays, the entity was renamed in the registry.
 media_player:
   - platform: gungors
-    name: salon_tv
+    name: tv
     unique_id: salon_tv_media_player
     features:
       - link:
