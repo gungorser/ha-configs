@@ -16,7 +16,7 @@ views:
               - light.salon
               - light.mutfak
               - light.yemek
-              - media_player.salon_tv
+              - media_player.tv
               - climate.salon
               - light.veranda
               - light.avlu
