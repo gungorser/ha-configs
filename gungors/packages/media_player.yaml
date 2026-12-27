@@ -18,10 +18,14 @@ media_player:
     unique_id: salon_tv_media_player
     features:
       - link:
-          tv: media_player.phys_salon_philips
+          # on/off state, power, volume, mute, transport: the Android TV Remote (says on/off in 2 s; the
+          # Philips entity 25 s late). adb: apps, screenshot, sleep/wake keys. Philips: HDMI inputs only.
           remote: media_player.phys_salon_remote
           adb: media_player.phys_salon_adb
+          tv: media_player.phys_salon_philips
           cast: media_player.phys_salon_spotify
+          # the app in front (the adb entity says "Android TV Launcher" whatever runs); template.yaml
+          foreground: sensor.tv_foreground_app
           # Wi-Fi MAC of the TV (read over adb: wlan0; the TV has no cable).
           wake: "28:AD:18:C4:17:9D"
           # The TV's IP: a TV that was off for half a minute is off the network and only wakes on a magic
