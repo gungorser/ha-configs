@@ -1,0 +1,29 @@
+# media_player: the living-room TV as one gungors wrapper (ha-integrations README, "Media player (TV)").
+# The TV is reached through four integrations; their entities are renamed to
+# media_player.phys_salon_<kind> and hidden, dashboards and automations use media_player.salon_tv.
+# Rename (Settings -> Devices & services -> Entities, or ha_set_entity) before the first load:
+#   media_player.salon_tv           -> media_player.phys_salon_philips   (philips_js)
+#   remote.gungors_tv_remote        -> remote.phys_salon_philips         (philips_js)
+#   media_player.gungors_tv_2       -> media_player.phys_salon_remote    (androidtv_remote)
+#   media_player.gungors_tv_adb     -> media_player.phys_salon_adb       (androidtv)
+#   media_player.gungors_tv_spotify -> media_player.phys_salon_spotify   (cast)
+# Turning the TV on sends a Wake-on-LAN packet, so the wake_on_lan integration is set up here.
+
+wake_on_lan:
+
+media_player:
+  - platform: gungors
+    name: salon_tv
+    unique_id: salon_tv_media_player
+    features:
+      - link:
+          tv: media_player.phys_salon_philips
+          remote: media_player.phys_salon_remote
+          adb: media_player.phys_salon_adb
+          cast: media_player.phys_salon_spotify
+          # MAC of the TV (seen on the LAN as 28:ad:18:c4:17:9d); verify with a magic packet while the TV is off.
+          wake: "28:AD:18:C4:17:9D"
+          wake_timeout: 60
+          apps:
+            - Netflix
+            - YouTube

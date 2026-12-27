@@ -141,7 +141,7 @@ automation:
             then:
               - action: media_player.play_media
                 target:
-                  entity_id: media_player.gungors_tv_2
+                  entity_id: media_player.phys_salon_remote
                 data:
                   media:
                     media_content_id: de.badaix.snapcast
@@ -149,7 +149,7 @@ automation:
               - delay: "00:00:04"
               - action: media_player.play_media
                 target:
-                  entity_id: media_player.gungors_tv_2
+                  entity_id: media_player.phys_salon_remote
                 data:
                   media:
                     media_content_id: "{{ app }}"
