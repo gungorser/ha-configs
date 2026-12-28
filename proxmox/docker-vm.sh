@@ -17,7 +17,7 @@ MAC=${MAC:-02:00:C0:A8:00:DE}
 DISK_SIZE=32G
 # scsi1..scsi4, in this order (docker-host/setup.sh finds them by scsi number)
 NAS_DISKS=(nas-data nas-backup nas-dokuman nas-foto)
-SSH_KEYS=${SSH_KEYS:-/home/claude/.ssh/vm-authorized_keys}
+SSH_KEYS=${SSH_KEYS:-/home/sercan/.ssh/vm-authorized_keys}
 SSD2=${SSD2:-}
 CIUSER=${CIUSER:-sercan}
 VENDOR_SNIPPET=docker-vm-vendor.yaml

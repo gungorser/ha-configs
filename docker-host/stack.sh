@@ -14,7 +14,7 @@
 set -euo pipefail
 AREA=${1:?usage: stack.sh <area> <mode>}
 MODE=${2:-status}
-CONFIGS_GIT=${CONFIGS_GIT:-/home/claude/work/ha-configs/.git}
+CONFIGS_GIT=${CONFIGS_GIT:-/home/antigravity/work/ha-configs/.git}
 VM=${DOCKER_VM:-sercan@192.168.0.222}
 LIVE=/opt/stacks/$AREA
 S=/var/lib/ha-configs/stacks/$AREA

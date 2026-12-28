@@ -9,8 +9,9 @@ set -euo pipefail
 REALM=authelia
 ADMINS=admin-$REALM
 
-secret=$(sudo -u claude ssh -o BatchMode=yes sercan@192.168.0.222 sudo cat /opt/secrets/oidc/proxmox.secret 2>/dev/null) \
-  || { echo "pve-realm: no OIDC secret on the docker VM yet (deploy the auth area first); realm skipped"; exit 0; }
+secret=$(pct exec 120 -- cat /opt/secrets/oidc/proxmox.secret 2>/dev/null \
+  || sudo -u sercan ssh -o BatchMode=yes sercan@192.168.0.222 sudo cat /opt/secrets/oidc/proxmox.secret 2>/dev/null) \
+  || { echo "pve-realm: no OIDC secret on the docker host yet (deploy the auth area first); realm skipped"; exit 0; }
 
 opts=(--issuer-url https://auth.gungors.duckdns.org --client-id proxmox --client-key "$secret"
       --scopes "openid email profile groups" --groups-claim groups --groups-autocreate 1

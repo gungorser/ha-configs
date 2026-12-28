@@ -17,7 +17,7 @@ in ha-dashboards. No agent for YAML or cards: the main session works here itself
   Never write repo files live with `ha_write_file`. A dashboard that references a new entity goes
   after its package. Follow the Home Assistant MCP best-practice skill before automations,
   helpers, scripts or dashboards.
-- The floorplan (page, card `gungors-floor-card`, its dashboard) lives only in the local project on pve (`/home/claude/work/floorplan`).
+- The floorplan (page, card `gungors-floor-card`, its dashboard) lives only in the local project on CT 120 (`/home/antigravity/work/floorplan`).
   The old floorplan dashboards and the floor card were removed here and in ha-dashboards on 2026-12-26.
 - `gungors` wrappers drive hidden original entities: dashboards and automations use the wrapper
   (`cover.sercan`, never `cover.sercan_blind`). Options and attributes: ha-integrations README.

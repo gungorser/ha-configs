@@ -8,7 +8,7 @@
 # FORMAT_NAS="<labels>" lets setup.sh format those NAS disks when empty (first install only).
 set -euo pipefail
 MODE=${1:-status}
-CONFIGS_GIT=${CONFIGS_GIT:-/home/claude/work/ha-configs/.git}
+CONFIGS_GIT=${CONFIGS_GIT:-/home/antigravity/work/ha-configs/.git}
 VM=${DOCKER_VM:-sercan@192.168.0.222}
 S=/var/lib/ha-configs/docker-host
 G=(git --git-dir="$CONFIGS_GIT")

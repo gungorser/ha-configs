@@ -15,7 +15,7 @@ set -euo pipefail
 MODE=${1:-check}
 HERE=$(cd "$(dirname "$0")" && pwd)
 DOCKER_KEY_FPR=9DC858229FC7DD38854AE2D88D81803C0EBFCD88
-PACKAGES=(ca-certificates curl gnupg qemu-guest-agent unattended-upgrades nftables
+PACKAGES=(ca-certificates curl gnupg qemu-guest-agent unattended-upgrades nftables rsync sqlite3 jq
   # Blender under Xvfb (software OpenGL via Mesa)
   xvfb xauth xz-utils libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libgl1-mesa-dri
   libxkbcommon0 libxkbcommon-x11-0 libsm6 libice6)
@@ -188,10 +188,47 @@ if ! echo "$ADDON_SHA256  $ADDON_DIR/blender_mcp.py" | sha256sum -c --status 2>/
   chown -R blender:blender /var/lib/blender/.config
 fi
 
+# --- CLI agent users (antigravity & claude, persistent homes on /srv/data) -------------------
+if [ $CT = 1 ]; then
+  dir /srv/docker-ct 755
+  for pair in nas-foto:/srv/nas/foto nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-data:/srv/data nas-frigate:/srv/frigate; do
+    link=/srv/docker-ct/${pair%%:*}; target=${pair#*:}
+    if [ "$(readlink "$link" 2>/dev/null)" != "$target" ] && change "link $link -> $target"; then
+      ln -sfn "$target" "$link"
+    fi
+  done
+fi
+for agent in antigravity claude; do
+  if ! id "$agent" >/dev/null 2>&1 && change "create local user $agent"; then
+    useradd -M -d "/home/$agent" -s /bin/bash "$agent"
+  fi
+  if id "$agent" >/dev/null 2>&1; then
+    if [ "$(stat -c '%a %U:%G' "/srv/data/$agent" 2>/dev/null)" != "700 $agent:$agent" ] \
+       && change "directory /srv/data/$agent (700 $agent:$agent)"; then
+      install -d -m 700 -o "$agent" -g "$agent" "/srv/data/$agent"
+    fi
+    if [ "$(readlink "/home/$agent" 2>/dev/null)" != "/srv/data/$agent" ] \
+       && change "link /home/$agent -> /srv/data/$agent"; then
+      rm -rf "/home/$agent" && ln -s "/srv/data/$agent" "/home/$agent"
+    fi
+    if [ "$(cat "/etc/sudoers.d/$agent" 2>/dev/null)" != "$agent ALL=(ALL) NOPASSWD:ALL" ] \
+       && change "sudoers /etc/sudoers.d/$agent"; then
+      printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$agent" > "/etc/sudoers.d/$agent.new"
+      chmod 440 "/etc/sudoers.d/$agent.new"
+      visudo -cf "/etc/sudoers.d/$agent.new" >/dev/null
+      mv "/etc/sudoers.d/$agent.new" "/etc/sudoers.d/$agent"
+    fi
+    if [ ! -f "/var/lib/systemd/linger/$agent" ] && change "enable linger for $agent"; then
+      loginctl enable-linger "$agent"
+    fi
+  fi
+done
+
 # --- services --------------------------------------------------------------------------------
 UNITS=(qemu-guest-agent.service fstrim.timer docker.service unattended-upgrades.service blender-mcp-firewall.service docker-stop-containers.service)
 # In the container the host trims the disks (fstrim needs CAP_SYS_ADMIN of the host).
 [ $CT = 1 ] && UNITS=(docker.service unattended-upgrades.service blender-mcp-firewall.service docker-stop-containers.service)
+[ -x /home/claude/.local/bin/claude ] && UNITS+=(claude-remote-control.service)
 for unit in "${UNITS[@]}"; do
   systemctl cat "$unit" >/dev/null 2>&1 || continue
   if { ! systemctl is-enabled -q "$unit" || ! systemctl is-active -q "$unit"; } \

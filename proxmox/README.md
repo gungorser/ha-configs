@@ -7,11 +7,8 @@ this repo, NAS and service data live on four thin LVs that belong to no VM.
 | File | What |
 |---|---|
 | `host/storage.cfg` | `/etc/pve/storage.cfg`: `local` (ISOs, images, snippets) and `local-lvm` (thin pool `pve/data`) |
-| `host/claude-remote-control.service` | Claude Code Remote Control as a systemd unit (user `claude`) |
-| `host/claude-work-mcp.json` | `/home/claude/work/.mcp.json`: MCP server `blender` (`uvx blender-mcp==2.0.0`, `BLENDER_HOST=192.168.0.222`, port 9876) for Claude Code |
 | `host/glances/glances-api.service` | `/etc/systemd/system/`: Glances REST API on :61208 for HA's Glances integration "Proxmox" (CPU/SSD temperatures, load, memory, swap, disks); API only, user `glances`, light plugins, systemd IP allowlist: HA VM 192.168.0.221 and localhost only. Packages `glances python3-uvicorn python3-jinja2 lm-sensors` without recommends; Debian's own `glances.service` is disabled |
 | `host/glances/drivetemp.conf` | `/etc/modules-load.d/`: loads `drivetemp` so the SATA SSD temperature is a sensor |
-| `host/claude-work-settings.json` | `/home/claude/work/.claude/settings.json`: enables that server without a prompt |
 | `host/wireguard/` | WireGuard VPN (section below) |
 | `host/pve-realm` | `/usr/local/sbin/pve-realm`, run by `deploy.sh`: login realm `authelia` (OpenID, LLDAP users through Authelia, default realm), group `admin-authelia` = Administrator on `/` |
 | `host/99-swappiness.conf` | `/etc/sysctl.d/`: `vm.swappiness = 10`, swap only under real memory pressure |
@@ -94,30 +91,29 @@ masqueraded as 192.168.0.220 (so NPM's lan-only and Proxmox see a LAN address), 
 
 Packages added to the host for it: `wireguard-tools qrencode dnsmasq-base` (installed by deploy.sh).
 A new device: add a line to `peers.conf`, PR, deploy, then on the phone/PC Termux:
-`ssh -t claude@192.168.0.220 sudo vpn-qr <name>` and scan it in the WireGuard app.
+`ssh -t sercan@192.168.0.220 sudo vpn-qr <name>` and scan it in the WireGuard app.
 On the phone itself (Termux, after `termux-setup-storage`):
-`ssh claude@192.168.0.220 sudo pve-vpn conf <name> > ~/storage/downloads/<name>.conf`, then WireGuard app
+`ssh sercan@192.168.0.220 sudo pve-vpn conf <name> > ~/storage/downloads/<name>.conf`, then WireGuard app
 **+ → Import from file or archive**, and delete the file afterwards (it holds the private key).
 
 ### OS logins from LLDAP
 
 `deploy.sh` installs `auth/host/ldap-client` (from master) and runs it with the `sssd` bind
-password read from the docker VM: SSSD, LLDAP group `admin` may log in (ssh, console) with the
-LLDAP password and has full sudo. root@pam and `claude` stay local (break-glass). Details: auth
-README. Deploy auth before this area on a fresh VM.
+password read from CT 120: SSSD, LLDAP group `admin` may log in (ssh, console) with the
+LLDAP password and has full sudo. `root@pam` stays local (break-glass). CLI agents (`antigravity`,
+`claude`) and repo checkouts moved from `pve` to CT 120 (`docker`, `/srv/data/{antigravity,claude}`)
+on 2026-12-28 so `pve` stays a clean hypervisor. Details: auth README.
 
 ## Live target
 
-The Proxmox host itself, as root. The repo is cloned at `/home/claude/work/ha-configs`
-(deploy key `~claude/.ssh/ha-configs_deploy`, host alias `github-ha-configs`). `deploy.sh` keeps its
-state in `/var/lib/ha-configs/proxmox` (`.deployed` = commit, `prev/` = files before the last deploy).
+The Proxmox host itself, as root. `deploy.sh` keeps its state in `/var/lib/ha-configs/proxmox`
+(`.deployed` = commit, `prev/` = files before the last deploy).
 
 ## Deploy
 
 Host files: `sudo proxmox/deploy.sh <mode>` (fetches `origin/master` itself; modes `status`,
 `deploy`, `force`, `rollback`). `deploy` writes the files of `host/` (except `interfaces`) when they
-changed, installs the pinned `uv`/`uvx` into `~claude/.local/bin` when missing, then reloads systemd. It never restarts `claude-remote-control` (that is the session
-running it): a unit change applies at the next reboot or by hand.
+changed, then reloads systemd.
 
 VMs, in this order (HA backups live on the NAS, i.e. the docker VM):
 
@@ -142,9 +138,9 @@ give the test VM its own MAC and none of the NAS disks).
 People log in with realm "authelia" (default), button "Login (OpenID redirect)": Authelia, then
 back. Only LLDAP group `admin` passes (Authelia policy `admin`). The user `<name>@authelia` is
 created on the first login; LLDAP groups become `<group>-authelia` on each login, and
-`admin-authelia` has Administrator on `/`. `root@pam` (password) stays the break-glass login and
-`claude` stays local. The client secret comes from the docker VM (`/opt/secrets/oidc/proxmox.secret`,
-auth area) over the claude user's SSH; Proxmox stores it in `/etc/pve/domains.cfg`, which is
+`admin-authelia` has Administrator on `/`. `root@pam` (password) stays the break-glass login.
+The client secret comes from CT 120 (`/opt/secrets/oidc/proxmox.secret`,
+auth area) via `pct exec 120`; Proxmox stores it in `/etc/pve/domains.cfg`, which is
 therefore not a repo file. Deploy `auth` before this area. `rollback` does not remove the realm,
 group or ACL (they live in `/etc/pve`); `pveum realm delete authelia` removes the realm by hand.
 
@@ -153,7 +149,7 @@ group or ACL (they live in `/etc/pve`); `pveum realm delete authelia` removes th
 
 - `sudo proxmox/deploy.sh status`: deployed commit = master, no live edits, no `interfaces` diff.
 - `qm config 110` / `qm config 100` match the table above; `qm agent <id> ping` answers.
-- `lvs pve` shows the four `nas-*` LVs; `systemctl is-active claude-remote-control` is `active`.
+- `lvs pve` shows the `nas-*` LVs; `pct status 120` is `running`.
 
 ## Rollback
 

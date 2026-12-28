@@ -6,7 +6,7 @@
 # mode: status | deploy (stops on live edits) | force (Sercan only) | rollback
 set -u
 MODE=${1:-status}
-CONFIGS_GIT=${CONFIGS_GIT:-/home/claude/work/ha-configs/.git}
+CONFIGS_GIT=${CONFIGS_GIT:-/home/antigravity/work/ha-configs/.git}
 G="git -c safe.directory=* --git-dir=$CONFIGS_GIT"
 STATE=/var/lib/ha-configs/proxmox
 MARK=$STATE/.deployed
@@ -14,9 +14,6 @@ PREV=$STATE/prev
 
 # repo file (under proxmox/host/) -> live path
 FILES="storage.cfg:/etc/pve/storage.cfg
-claude-remote-control.service:/etc/systemd/system/claude-remote-control.service
-claude-work-mcp.json:/home/claude/work/.mcp.json
-claude-work-settings.json:/home/claude/work/.claude/settings.json
 wireguard/peers.conf:/etc/wireguard/peers.conf
 wireguard/nftables-wg.nft:/etc/wireguard/nftables-wg.nft
 wireguard/dnsmasq-vpn.conf:/etc/wireguard/dnsmasq-vpn.conf
@@ -33,9 +30,6 @@ glances/drivetemp.conf:/etc/modules-load.d/drivetemp.conf
 VPN_PACKAGES="wireguard-tools qrencode dnsmasq-base"
 # Glances REST API for Home Assistant (no recommends: the full set pulls in ~150 packages).
 GLANCES_PACKAGES="glances python3-uvicorn python3-jinja2 lm-sensors"
-# uv/uvx for the claude user (runs the blender MCP server of .mcp.json), pinned with its sha256.
-UV_VERSION=0.13.4
-UV_SHA256=2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f
 REFERENCE="interfaces:/etc/network/interfaces"
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root"; exit 1; }
@@ -54,21 +48,6 @@ live_edits() {
     $G show "$old:proxmox/host/$src" | diff - "$dst" >/dev/null 2>&1 || { echo "live edit: $dst"; rc=1; }
   done <<< "$FILES"
   return $rc
-}
-
-# Installs uv/uvx into ~claude/.local/bin when the pinned version is missing.
-install_uv() {
-  local bin=/home/claude/.local/bin tmp
-  # `uv --version` prints "uv 0.13.4 (x86_64-unknown-linux-gnu)": compare the second word only.
-  [ "$("$bin/uv" --version 2>/dev/null | cut -d' ' -f2)" = "$UV_VERSION" ] && return 0
-  tmp=$(mktemp -d)
-  curl -fsSL "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz" -o "$tmp/uv.tgz" &&
-    echo "$UV_SHA256  $tmp/uv.tgz" | sha256sum -c --status &&
-    tar -xzf "$tmp/uv.tgz" -C "$tmp" --strip-components=1 &&
-    install -d -o claude -g claude "$bin" &&
-    install -m 755 -o claude -g claude "$tmp/uv" "$tmp/uvx" "$bin/" &&
-    echo "installed uv $UV_VERSION into $bin" || echo "uv install FAILED (checksum or download)"
-  rm -rf "$tmp"
 }
 
 # WireGuard VPN (wg0, UDP 51820): packages, routing, keys/config, units.
@@ -99,31 +78,29 @@ glances_api() {
   systemctl restart glances-api.service && echo "glances: REST API on :61208 (HA VM only)"
 }
 
-# OS logins from LLDAP (SSSD; auth/host/ldap-client, same script as on the docker VM). The bind
-# password of LLDAP user sssd is read from the VM (auth area secret) over the owner's ssh key.
+# OS logins from LLDAP (SSSD; auth/host/ldap-client, same script as on the docker host). The bind
+# password of LLDAP user sssd is read directly from CT 120 (or over SSH as fallback).
 ldap_client() {
   local pw rc
   $G show origin/master:auth/host/ldap-client > /usr/local/sbin/ldap-client.new && chmod 755 /usr/local/sbin/ldap-client.new \
     && mv /usr/local/sbin/ldap-client.new /usr/local/sbin/ldap-client || return 1
   pw=$(mktemp) && chmod 600 "$pw"
-  if sudo -u "$OWNER" ssh -o BatchMode=yes "${DOCKER_VM:-sercan@192.168.0.222}" sudo -n cat /opt/secrets/auth/sssd_password > "$pw" && [ -s "$pw" ]; then
+  if { pct exec 120 -- cat /opt/secrets/auth/sssd_password 2>/dev/null \
+       || sudo -u "$OWNER" ssh -o BatchMode=yes "${DOCKER_VM:-sercan@192.168.0.222}" sudo -n cat /opt/secrets/auth/sssd_password; } > "$pw" && [ -s "$pw" ]; then
     /usr/local/sbin/ldap-client apply "$pw"; rc=$?
   else
-    echo "ldap-client: cannot read the sssd bind password from the docker VM (deploy auth first)"; rc=1
+    echo "ldap-client: cannot read the sssd bind password from the docker host (deploy auth first)"; rc=1
   fi
   rm -f "$pw"; return $rc
 }
 
 after() {
-  install_uv
   ldap_client
   [ -f /etc/wireguard/peers.conf ] && vpn
   chmod 755 /usr/local/sbin/pve-realm && /usr/local/sbin/pve-realm
   glances_api
   systemctl daemon-reload
-  # The unit is not restarted here: it runs the Claude session doing this deploy.
-  systemctl enable claude-remote-control.service >/dev/null 2>&1
-  echo "systemd reloaded (restart claude-remote-control by hand or at reboot to apply a unit change)"
+  echo "systemd reloaded"
 }
 
 case "$MODE" in
@@ -144,10 +121,7 @@ case "$MODE" in
     while IFS=: read -r src dst; do
       # Sources may sit in subfolders (wireguard/...): create the matching folder under prev/.
       [ -f "$dst" ] && mkdir -p "$(dirname "$PREV/$src")" && cp -p "$dst" "$PREV/$src"
-      # A new folder under /home/claude belongs to claude (Claude Code writes next to its files).
-      if [ ! -d "$(dirname "$dst")" ]; then
-        case "$dst" in /home/claude/*) install -d -o claude -g claude "$(dirname "$dst")" ;; *) mkdir -p "$(dirname "$dst")" ;; esac
-      fi
+      [ -d "$(dirname "$dst")" ] || mkdir -p "$(dirname "$dst")"
       if $G show "origin/master:proxmox/host/$src" | diff -q - "$dst" >/dev/null 2>&1; then
         echo "unchanged $dst"
       else

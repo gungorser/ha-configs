@@ -6,7 +6,7 @@ service stacks (`proxy`, `dns`, `auth`, ...) are their own areas on top of this 
 
 | What | Where on the VM |
 |---|---|
-| Base packages: `ca-certificates curl gnupg qemu-guest-agent unattended-upgrades` | apt |
+| Base packages: `ca-certificates curl gnupg qemu-guest-agent unattended-upgrades rsync sqlite3 jq` | apt |
 | Docker Engine + buildx + compose plugin, from Docker's apt repo (key fingerprint checked) | `files/etc/apt/sources.list.d/docker.sources`, `/etc/apt/keyrings/docker.asc` |
 | Docker daemon: `local` log driver (10 MB x 3), `live-restore` | `files/etc/docker/daemon.json` |
 | `docker-stop-containers.service`: stops every container (30 s grace) before Docker at shutdown; with `live-restore` systemd would otherwise SIGKILL them after 90 s | `files/etc/systemd/system/` |
@@ -19,6 +19,7 @@ service stacks (`proxy`, `dns`, `auth`, ...) are their own areas on top of this 
 | Memory priorities (table below): `bulk.slice` soft ceiling for Immich and Paperless, 4 GB `/swapfile` (swappiness 10) | `files/etc/systemd/system/bulk.slice`, `files/etc/sysctl.d/`, `setup.sh` |
 | Firewall: port 9876 only from the Proxmox host (own nftables table, Docker untouched) | `files/etc/nftables-blender-mcp.nft`, `blender-mcp-firewall.service` |
 | Unattended Debian security upgrades, no automatic reboot; Docker upgraded by hand | `files/etc/apt/apt.conf.d/` |
+| CLI agent users (`antigravity` and `claude`, since 2026-12-28): homes backed by `/srv/data/<user>` (`/home/<user>` symlinks), linger enabled, NOPASSWD sudo, `claude-remote-control.service` | `setup.sh`, `files/etc/systemd/system/claude-remote-control.service` |
 | Compose stacks, repo files only | `/opt/stacks` (755 root) |
 | Secrets, never in git: `/opt/secrets/<area>.env` (600) | `/opt/secrets` (700 root) |
 | NAS disks (table in `proxmox/README.md`): `/srv/data` (service data), `/srv/nas/backup`, `/srv/nas/dokuman`, `/srv/nas/foto` | ext4 labelled with the LV name, fstab by UUID with `discard`; `fstrim.timer` on |
@@ -64,7 +65,7 @@ State in `/var/lib/ha-configs/docker-host`: `current/` (deployed tree), `prev/`,
 
 ## Deploy
 
-On the Proxmox host as `claude` (not root), from the clone:
+As `antigravity` on CT 120 (`docker`, not root), from the clone (`/home/antigravity/work/ha-configs`):
 `docker-host/deploy.sh <mode>` with modes `status`, `deploy`, `force`, `rollback`. It fetches
 `origin/master`, ships `master:docker-host` to the VM and runs `setup.sh apply` there.
 `setup.sh` is idempotent: it only does what `setup.sh check` reports.
@@ -88,7 +89,6 @@ newer version installed stay installed. Run it again to undo the rollback.
 - Put secrets in the repo or service data on the system disk (`/srv/data` only).
 - Add users to the `docker` group (it is root); admins use `sudo`. Other users come from LLDAP
   (SSSD) once the auth area exists.
-- Install Claude Code here: Claude runs on the Proxmox host and manages the VM over SSH.
-- Start Blender at boot or leave it running: Claude starts it for a task (`sudo blender-mcp-start`)
+- Start Blender at boot or leave it running: the agent starts it for a task (`sudo blender-mcp-start`)
   and stops it afterwards (`sudo blender-mcp-stop`); renders on the N100 CPU are slow. Render with
   `render-floor` while the live Blender is stopped (both together do not fit in memory).
