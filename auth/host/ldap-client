@@ -62,6 +62,7 @@ EOF
     chmod 600 "$new"
     if ! cmp -s "$new" "$CONF"; then
       mv "$new" "$CONF" && chown root:root "$CONF"
+      systemctl disable -q --now sssd-nss.socket sssd-pam.socket sssd-ssh.socket 2>/dev/null || true
       systemctl enable -q sssd && systemctl restart sssd && echo "ldap-client: sssd configured"
     else
       rm -f "$new"

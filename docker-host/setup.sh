@@ -122,8 +122,6 @@ dir /srv/nas 755
 # carry its own label once formatted (a disk with another label or filesystem is left alone), and
 # is mounted by UUID.
 NAS_DISKS="1:nas-data:/srv/data 2:nas-backup:/srv/nas/backup 3:nas-dokuman:/srv/nas/dokuman 4:nas-foto:/srv/nas/foto"
-# Frigate recordings: container only (proxmox/docker-ct.sh); the VM never had this disk.
-[ $CT = 1 ] && NAS_DISKS="$NAS_DISKS 0:nas-frigate:/srv/frigate"
 for d in $NAS_DISKS; do
   IFS=: read -r n label mnt <<< "$d"
   if [ $CT = 1 ]; then
@@ -191,7 +189,7 @@ fi
 # --- CLI agent users (antigravity & claude, persistent homes on /srv/data) -------------------
 if [ $CT = 1 ]; then
   dir /srv/docker-ct 755
-  for pair in nas-foto:/srv/nas/foto nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-data:/srv/data nas-frigate:/srv/frigate; do
+  for pair in nas-foto:/srv/nas/foto nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-data:/srv/data; do
     link=/srv/docker-ct/${pair%%:*}; target=${pair#*:}
     if [ "$(readlink "$link" 2>/dev/null)" != "$target" ] && change "link $link -> $target"; then
       ln -sfn "$target" "$link"

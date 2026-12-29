@@ -5,7 +5,7 @@
 # areas), data from the four NAS LVs. Proxmox mounts each LV on the host (fstab, by LV path, under
 # /srv/docker-ct/<label>) and passes it into the container as an idmapped bind mount: files keep
 # their real owners on disk (no uid shift), so VM 110 can mount the same LVs again for a rollback.
-# The Intel iGPU render node is shared with the container (Immich, Frigate).
+# The Intel iGPU render node is shared with the container (Immich).
 #
 # Usage (root on the Proxmox host, from a checkout of this repo):
 #   SSH_KEYS=<file> [IP=..] [MAC=..] proxmox/docker-ct.sh create      container, stopped, NAS = empty stand-ins
@@ -34,7 +34,7 @@ TEMPLATE=debian-13-standard_13.6-1_amd64.tar.zst
 OLD_VMID=110
 RENDER=/dev/dri/renderD128
 # label:mount point in the container (same as docker-host/setup.sh)
-NAS_DISKS=(nas-data:/srv/data nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-foto:/srv/nas/foto nas-frigate:/srv/frigate)
+NAS_DISKS=(nas-data:/srv/data nas-backup:/srv/nas/backup nas-dokuman:/srv/nas/dokuman nas-foto:/srv/nas/foto)
 HOSTDIR=/srv/docker-ct
 STAGEDIR=/srv/docker-ct-stage
 CONF=/etc/pve/lxc/$CTID.conf

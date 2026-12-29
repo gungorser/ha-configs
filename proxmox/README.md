@@ -55,7 +55,7 @@ The docker host is CT 120 `docker` (unprivileged, `nesting=1,keyctl=1`, 4 cores,
 40 GB root, same IP 192.168.0.222 and MAC `02:00:C0:A8:00:DE` as VM 110), built by `docker-ct.sh`.
 Why LXC: no guest kernel and balloon (~1.5 GB RAM back on a 16 GB host) and the iGPU render node
 `/dev/dri/renderD128` shared with the container (`dev0`, gid of the container's `render` group) for
-Immich and Frigate; a VM could only take the whole iGPU (no GVT-g on the N100).
+Immich; a VM could only take the whole iGPU (no GVT-g on the N100).
 
 - NAS LVs: mounted on the host by LV path (`/dev/pve/<label>`; a thin snapshot would share the UUID) under `/srv/docker-ct/<label>` (fstab, `nofail`, before
   `pve-guests`), passed in with `lxc.mount.entry ... bind,idmap=container`: files keep their real
